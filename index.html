@@ -1,0 +1,2766 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔐</text></svg>">
+    <title>Digital Hub Mobile App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Library jsPDF, PDF.js & JSZip untuk fitur PDF di Tab 5 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    
+<style>
+    /* Diperbaiki dari "- {" menjadi "* {" */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Wallpaper Cerah & Modern */
+    body {
+        min-height: 100vh;
+        background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+        color: #1e293b;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-bottom: 90px;
+    }
+
+    /* Container Tampilan HP */
+    .app-container {
+        width: 100%;
+        max-width: 480px;
+        padding: 24px 20px;
+    }
+
+    /* Top Header */
+    .header {
+        text-align: center;
+        margin-top: 20px;
+        margin-bottom: 24px;
+    }
+
+    .header-avatar {
+        width: 80px;
+        height: 80px;
+        background: #ffffff;
+        border-radius: 24px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0 auto 12px;
+        box-shadow: 0 10px 25px rgba(217, 119, 6, 0.15);
+        color: #d97706;
+        font-size: 32px;
+        border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .header h1 {
+        font-size: 22px;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .header p {
+        font-size: 13px;
+        color: #64748b;
+        margin-top: 4px;
+    }
+
+    /* Tab Content Section */
+    .tab-content {
+        display: none;
+        animation: fadeIn 0.3s ease-in-out;
+    }
+
+    .tab-content.active {
+        display: block;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Card Menu / Info Style */
+    .card {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+        border: 1px solid #ffffff;
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+        margin-bottom: 16px;
+    }
+
+    .card h2 {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: #1e293b;
+    }
+
+    .card p {
+        font-size: 13px;
+        color: #64748b;
+        line-height: 1.5;
+        margin-bottom: 16px;
+    }
+
+    /* Button Drive Minimalis */
+    .btn-drive {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        padding: 14px;
+        background: #ffffff;
+        color: #d97706;
+        border: 1.5px solid #fef3c7;
+        border-radius: 14px;
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+        box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08);
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+
+    .btn-drive:active {
+        transform: scale(0.98);
+        background: #fffbeb;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+        color: #ffffff;
+        border: none;
+        box-shadow: 0 6px 18px rgba(217, 119, 6, 0.25);
+    }
+
+    .btn-primary:active {
+        background: #b45309;
+    }
+
+    /* ================= MUSIC PLAYER STYLES (TAB 2) ================= */
+    #tab2 {
+        display: none;
+        flex-direction: column;
+        max-height: calc(100vh - 180px);
+    }
+
+    #tab2.active {
+        display: flex;
+    }
+
+    .player-card {
+        background: linear-gradient(145deg, #ffffff 0%, #fffbf5 100%);
+        border: 1px solid #fef3c7;
+        border-radius: 24px;
+        padding: 20px;
+        box-shadow: 0 12px 32px rgba(217, 119, 6, 0.08);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        margin-bottom: 12px;
+        flex-shrink: 0;
+    }
+
+    .now-playing-banner {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 18px;
+    }
+
+    .track-cover {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        font-size: 26px;
+        box-shadow: 0 8px 18px rgba(217, 119, 6, 0.25);
+        flex-shrink: 0;
+    }
+
+    .track-cover.playing i {
+        animation: pulse 1.8s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+    }
+
+    .now-playing-info {
+        overflow: hidden;
+    }
+
+    .now-playing-badge {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: #d97706;
+        background: #fef3c7;
+        padding: 3px 8px;
+        border-radius: 6px;
+        display: inline-block;
+        margin-bottom: 4px;
+    }
+
+    .now-playing-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: #0f172a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .now-playing-subtitle {
+        font-size: 12px;
+        color: #64748b;
+        margin-top: 2px;
+    }
+
+    .progress-container {
+        margin-bottom: 16px;
+    }
+
+    .seek-slider {
+        width: 100%;
+        height: 6px;
+        border-radius: 10px;
+        background: #e2e8f0;
+        outline: none;
+        accent-color: #d97706;
+        cursor: pointer;
+    }
+
+    .time-display {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: #94a3b8;
+        font-weight: 500;
+        margin-top: 4px;
+    }
+
+    .player-controls {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        margin-bottom: 16px;
+    }
+
+    .ctrl-btn {
+        background: none;
+        border: none;
+        color: #64748b;
+        font-size: 18px;
+        cursor: pointer;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+    }
+
+    .ctrl-btn:active {
+        transform: scale(0.9);
+        background: #f1f5f9;
+    }
+
+    .play-pause-btn {
+        width: 54px;
+        height: 54px;
+        background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+        color: #ffffff;
+        font-size: 20px;
+        border-radius: 50%;
+        box-shadow: 0 6px 18px rgba(217, 119, 6, 0.3);
+    }
+
+    .play-pause-btn:active {
+        transform: scale(0.95);
+    }
+
+    .volume-container {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #f8fafc;
+        padding: 8px 14px;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .volume-container i {
+        color: #d97706;
+        font-size: 14px;
+        width: 16px;
+    }
+
+    .volume-slider {
+        flex: 1;
+        height: 4px;
+        border-radius: 10px;
+        background: #cbd5e1;
+        outline: none;
+        accent-color: #d97706;
+        cursor: pointer;
+    }
+
+    .playlist-header {
+        font-size: 14px;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+        padding-bottom: 8px;
+    }
+
+    .playlist {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        overflow-y: auto;
+        padding-right: 4px;
+        padding-bottom: 20px;
+    }
+
+    .playlist::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .playlist::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+    }
+
+    .track-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .track-item:hover {
+        border-color: #fcd34d;
+        background: #fffbeb;
+    }
+
+    .track-item.active {
+        background: #fffbeb;
+        border-color: #f59e0b;
+        box-shadow: 0 4px 12px rgba(217, 119, 6, 0.06);
+    }
+
+    .track-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .track-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: #fef3c7;
+        color: #d97706;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+    }
+
+    .track-item.active .track-icon {
+        background: #d97706;
+        color: #ffffff;
+    }
+
+    .track-details h3 {
+        font-size: 13px;
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .track-details p {
+        font-size: 11px;
+        color: #64748b;
+        margin-bottom: 0;
+    }
+
+    .play-indicator {
+        font-size: 13px;
+        color: #94a3b8;
+    }
+
+    .track-item.active .play-indicator {
+        color: #d97706;
+    }
+
+    /* ================= BERKAS TAMBAHAN GRID (TAB 4) ================= */
+    .berkas-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .icon-card-link {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        color: #1e293b;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1.5px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 18px 12px;
+        transition: all 0.2s ease;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+    }
+
+    .icon-card-link:hover,
+    .icon-card-link:active {
+        background: #fffbeb;
+        border-color: #d97706;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(217, 119, 6, 0.12);
+    }
+
+    .icon-card-link .icon-box {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: #fef3c7;
+        color: #d97706;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        margin-bottom: 10px;
+        overflow: hidden;
+    }
+
+    .icon-card-link .icon-box img {
+        width: 34px;
+        height: 34px;
+        object-fit: contain;
+    }
+
+    .icon-card-link .title {
+        font-weight: 700;
+        font-size: 13px;
+        line-height: 1.3;
+        color: #1e293b;
+        margin-bottom: 4px;
+    }
+
+    .icon-card-link .subtitle {
+        font-size: 11px;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+    }
+
+    /* ================= PDF TOOLS GRID & STYLES (TAB 5) ================= */
+    .pdf-tools-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    .pdf-tool-btn {
+        background: rgba(255, 255, 255, 0.92);
+        border: 1.5px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 14px 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+    }
+
+    .pdf-tool-btn:active {
+        transform: scale(0.97);
+    }
+
+    .pdf-tool-btn.active {
+        background: #fffbeb;
+        border-color: #d97706;
+        box-shadow: 0 6px 16px rgba(217, 119, 6, 0.12);
+    }
+
+    .pdf-tool-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+    }
+
+    .pdf-tool-btn span {
+        font-size: 12px;
+        font-weight: 700;
+        color: #1e293b;
+        line-height: 1.2;
+    }
+
+    .pdf-tool-btn small {
+        font-size: 10px;
+        color: #64748b;
+        font-weight: 500;
+    }
+
+    .pdf-panel {
+        display: none;
+        animation: fadeIn 0.25s ease;
+    }
+
+    .pdf-panel.active {
+        display: block;
+    }
+
+    .upload-zone {
+        border: 2px dashed #fcd34d;
+        background: #fffbeb;
+        border-radius: 16px;
+        padding: 20px 14px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        margin-bottom: 14px;
+    }
+
+    .upload-zone:hover {
+        border-color: #d97706;
+        background: #fef3c7;
+    }
+
+    .upload-zone i {
+        font-size: 28px;
+        color: #d97706;
+        margin-bottom: 6px;
+    }
+
+    .upload-zone p {
+        margin-bottom: 2px;
+        font-weight: 600;
+        color: #92400e;
+    }
+
+    .upload-zone span {
+        font-size: 11px;
+        color: #b45309;
+    }
+
+    .pdf-preview-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+
+    .preview-thumb {
+        position: relative;
+        aspect-ratio: 3/4;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+    }
+
+    .preview-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .remove-img-btn {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: rgba(239, 68, 68, 0.9);
+        color: white;
+        border: none;
+        font-size: 11px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .input-group {
+        margin-bottom: 12px;
+    }
+
+    .input-group label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 6px;
+    }
+
+    .input-field {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 13px;
+        color: #1e293b;
+        background: #ffffff;
+        outline: none;
+        transition: border-color 0.2s;
+    }
+
+    .input-field:focus {
+        border-color: #d97706;
+    }
+
+    .file-info-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 12px;
+        margin-bottom: 14px;
+        font-size: 12px;
+        color: #334155;
+    }
+
+    .compress-result-box {
+        margin-top: 12px;
+        padding: 12px;
+        border-radius: 12px;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #065f46;
+        font-size: 12px;
+        display: none;
+    }
+
+    /* Minimalist Bottom Navigation Bar (5 Tabs) */
+    .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100%;
+        max-width: 480px;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(16px);
+        border-top: 1px solid rgba(226, 232, 240, 0.8);
+        display: flex;
+        justify-content: space-around;
+        padding: 10px 0 14px 0;
+        box-shadow: 0 -10px 25px rgba(0, 0, 0, 0.03);
+        z-index: 1000;
+    }
+
+    .nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        background: none;
+        border: none;
+        color: #94a3b8;
+        font-size: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        width: 20%;
+        transition: color 0.2s ease;
+    }
+
+    .nav-item i {
+        font-size: 18px;
+        transition: transform 0.2s ease;
+    }
+
+    .nav-item.active {
+        color: #d97706;
+    }
+
+    .nav-item.active i {
+        transform: translateY(-2px);
+    }
+</style>    
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="header">
+            <div class="header-avatar">
+                💲
+            </div>
+            <h1>Digital Hub Apps 1.3</h1>
+            <p>Pusat Informasi & Layanan Digital</p>
+        </div>
+
+        <!-- TAB 1: DATA -->
+        <div id="tab1" class="tab-content active">
+           <!--
+            <div class="card">
+                <h2><i class="fa-brands fa-google-drive" style="color: #000000; margin-right: 8px;"></i> SKMT, Jadwal Mengajar 2027 & Foto Guru</h2>
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSf9yCUfnKgl21Nhtfo1gGrZruWySAuMfKBM1zbJxUpURs90bA/viewform?usp=publish-editor" target="_blank" class="btn-drive">
+                    <i class="fa-brands fa-google-drive" style="color: #000000; margin-right: 8px;"></i>
+                    <span>Click Here</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 12px; margin-left: 4px;"></i>
+                </a>
+            </div>
+        -->
+            <div class="card">
+                <h2><i class="fa-solid fa-clipboard-list" style="color: #000000; margin-right: 8px;"></i> Form Upload Mutasi Rekening & Presensi</h2>
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSfYdQ6kz77maaZPf0hqPaxU-KMQMTPxqQHdHdVxM47lPDksJw/viewform" target="_blank" class="btn-drive">
+                    <i class="fa-solid fa-clipboard-list" style="color: #0400ed; margin-right: 8px;"></i> 
+                    <span>Click Here</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 12px; margin-left: 4px;"></i>
+                </a>
+            </div>
+
+            <div class="card">
+                <h2><i class="fa-solid fa-file-excel" style="color: #000000; margin-right: 8px;"></i> Check Upload Mutasi Rekening & Presensi</h2>
+                <a href="https://docs.google.com/spreadsheets/d/1c10-phWJKyoPPofz8-w40WkQTp0umkITtVwAhRfYssc/edit?gid=1668992678#gid=1668992678" target="_blank" class="btn-drive">
+                    <i class="fa-solid fa-file-excel" style="color: #4b6f15; margin-right: 8px;"></i>
+                    <span>Click Here</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 12px; margin-left: 4px;"></i>
+                </a>
+            </div>
+
+            <div class="card">
+                <h2><i class="fa-solid fa-note-sticky" style="color: #000000; margin-right: 8px;"></i> Memo / Informasi</h2>
+                <a href="https://docs.google.com/document/d/1RrqVwj1MVcTWUGgAHx_HaGd2DioGZIcxyEwtMQoyXeg/edit?tab=t.0" target="_blank" class="btn-drive">
+                    <i class="fa-solid fa-note-sticky" style="color: #555555;"></i> 
+                    <span>Click Here</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 12px; margin-left: 4px;"></i>
+                </a>
+            </div>
+
+            <div class="card">
+                <h2><i class="fa-solid fa-file-export" style="color: #000000; margin-right: 8px;"></i>SK Guru SMB 2026</h2>
+                <a href="https://drive.google.com/file/d/1r0iqgKsNS9eSSwrlPtNgw_WRptLliVQL/view" target="_blank" class="btn-drive">
+                    <i class="fa-solid fa-note-sticky" style="color: #10b981;"></i> 
+                    <span>Click Here</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 12px; margin-left: 4px;"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- TAB 2: MUSIK -->
+        <div id="tab2" class="tab-content">
+            <audio id="mainAudioPlayer" preload="metadata"></audio>
+
+            <div class="player-card">
+                <div class="now-playing-banner">
+                    <div class="track-cover" id="albumCover">
+                        <i class="fa-solid fa-music"></i>
+                    </div>
+                    <div class="now-playing-info">
+                        <span class="now-playing-badge">Sedang Memutar</span>
+                        <div class="now-playing-title" id="currentTrackTitle">Memuat...</div>
+                        <div class="now-playing-subtitle" id="currentTrackSubtitle">-</div>
+                    </div>
+                </div>
+
+                <div class="progress-container">
+                    <input type="range" id="seekSlider" class="seek-slider" value="0" min="0" step="0.1">
+                    <div class="time-display">
+                        <span id="currentTime">0:00</span>
+                        <span id="totalDuration">0:00</span>
+                    </div>
+                </div>
+
+                <div class="player-controls">
+                    <button class="ctrl-btn" onclick="prevTrack()" title="Sebelumnya">
+                        <i class="fa-solid fa-backward-step"></i>
+                    </button>
+                    <button class="ctrl-btn play-pause-btn" id="playPauseBtn" onclick="togglePlayPause()" title="Putar/Jeda">
+                        <i class="fa-solid fa-play" id="playIcon"></i>
+                    </button>
+                    <button class="ctrl-btn" onclick="nextTrack()" title="Selanjutnya">
+                        <i class="fa-solid fa-forward-step"></i>
+                    </button>
+                </div>
+
+                <div class="volume-container">
+                    <i class="fa-solid fa-volume-high" id="volumeIcon"></i>
+                    <input type="range" id="volumeSlider" class="volume-slider" value="80" min="0" max="100" oninput="adjustVolume(this.value)">
+                </div>
+            </div>
+
+            <div class="playlist-header">
+                <span>Daftar Putar</span>
+                <span id="trackCount" style="font-size: 11px; color: #94a3b8; font-weight: 500;">0 Lagu</span>
+            </div>
+
+            <div class="playlist" id="playlistContainer"></div>
+        </div>
+
+        <!-- TAB 3: INFORMASI SMB -->
+        <div id="tab3" class="tab-content">
+            <div class="card">
+                <h2><i class="fa-solid fa-note-sticky" style="color: #d97706; margin-right: 8px;"></i> SMB Vijja Graha - Vihara Santi graha</h2>
+                <p>Jln Pangeran Diponegoro, RT.19 Kel. Karang Ambun, Kec. Tanjung Redeb, Kab. Berau, Kalimantan Timur</p>
+                <a href="https://www.google.com/maps/place/STI+Vihara+Santi+Graha/@2.1352142,117.4913414,881m/data=!3m2!1e3!4b1!4m6!3m5!1s0x320df45b9d2f87c7:0x357dda648d91d27f!8m2!3d2.1352088!4d117.4939163!16s%2Fg%2F11clhqvc7j?entry=ttu&g_ep=EgoyMDI2MDkwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="btn-drive">
+                    <i class="fa-solid fa-location-dot"></i> Click Location
+                </a>
+            </div>
+            <div class="card">
+                <h2><i class="fa-solid fa-note-sticky" style="color: #d97706; margin-right: 8px;"></i> SMB Boddhisatta - Vihara Ekayana Samarinda</h2>
+                <p>Jl.Mulawarman Gang I Rt.07 Nomor 58 Kel.Karang Mumus Kec.Samarinda Kota, Kota Samarinda Provinsi Kalimantan Timur</p>
+                <a href="https://www.google.com/maps/place/VIHARA+EKAYANA+SAMARINDA/@-0.5061628,117.1530816,699m/data=!3m2!1e3!4b1!4m6!3m5!1s0x2df67faf71546fcb:0x83abad650de9cf6b!8m2!3d-0.5061628!4d117.1556565!16s%2Fg%2F11q3m7zppr?entry=ttu&g_ep=EgoyMDI2MDkwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="btn-drive">
+                    <i class="fa-solid fa-location-dot"></i> Click Location
+                </a>
+            </div>
+
+            <div class="card">
+                <h2><i class="fa-solid fa-note-sticky" style="color: #d97706; margin-right: 8px;"></i> SMB Eka Dharma Balikpapan - Vihara Eka Dharma Balikpapan</h2>
+                <p>Jalan Markoni Atas No. 28, Kelurahan Damai, Kecamatan Balikpapan Kota, Kota Balikpapan, Provinsi Kalimtantan Timur</p>
+                <a href="https://www.google.com/maps/place/Vihara+Eka+Dharma+Manggala+Balikpapan/@-1.2709587,116.8466985,699m/data=!3m2!1e3!4b1!4m6!3m5!1s0x2df146dfb2ced0b7:0x4ec297d9e014130!8m2!3d-1.2709587!4d116.8492734!16s%2Fg%2F1pzs6jjs3?entry=ttu&g_ep=EgoyMDI2MDkwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="btn-drive">
+                    <i class="fa-solid fa-location-dot"></i> Click Location
+                </a>
+            </div>
+
+            <div class="card">
+                <h2><i class="fa-solid fa-note-sticky" style="color: #d97706; margin-right: 8px;"></i> SMB Suka Cita Maitreya Samarinda - Buddhist Centre Provinsi Kaltim (Maha Vihara Sejahtera Maiteya Samarinda)</h2>
+                <p>Jl. D.I. Pandjaitan RT. 20 No. 68, Kelurahan Mugirejo, Kecamatan Sungai Pinang, Kota Samarinda, Provinsi Kalimantan Timur</p>
+                <a href="https://www.google.com/maps/place/Maha+Vihara+Sejahtera+Maitreya+(Buddhist+Centre+Samarinda)/@-0.463127,117.1807893,17z/data=!3m1!4b1!4m6!3m5!1s0x2df5d603b4734389:0xb1642100c570ad19!8m2!3d-0.4631324!4d117.1833642!16s%2Fg%2F11b7qw2b5n?entry=ttu&g_ep=EgoyMDI2MDkwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="btn-drive">
+                    <i class="fa-solid fa-location-dot"></i> Click Location
+                </a>
+            </div>
+
+            <div class="card">
+                <h2><i class="fa-solid fa-note-sticky" style="color: #d97706; margin-right: 8px;"></i> Sekolah Minggu Vihara Buddha Maitreya Balikpapan - Vihara Buddha Maitreya Balikpapan</h2>
+                <p>Jalan A. Yani Nomor 45, Rt.21, Kelurahan Karang Rejo, Kecamatan Balikpapan Tengah, Kota Balikpapan, Provinsi Kalimantan Timur</p>
+                <a href="https://www.google.com/maps/place/Vihara+Buddha+Maitreya/@-1.2500997,116.8366074,17z/data=!3m1!4b1!4m6!3m5!1s0x2df14730c00dd539:0x828f68d2222e93f9!8m2!3d-1.2500997!4d116.8366074!16s%2Fg%2F11fpmwtkvs?entry=ttu&g_ep=EgoyMDI2MDkwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="btn-drive">
+                    <i class="fa-solid fa-location-dot"></i> Click Location
+                </a>
+            </div>
+
+            <div class="card">
+                <h2><i class="fa-solid fa-note-sticky" style="color: #d97706; margin-right: 8px;"></i> SMB Bodhicitta - Vihara Muladharma Samarinda</h2>
+                <p>Jalan Panglima M.Noor No 09 RT 04, Kelurahan Sempaja Timur, Kecamatan Samarinda Utara, Kota Samarinda, Provinsi Kalimantan Timur</p>
+                <a href="https://www.google.com/maps/place/STI+Vih%C4%81ra+Muladharma+Samarinda/@-0.4510055,117.1620361,17z/data=!3m1!4b1!4m6!3m5!1s0x2df67f73d5882b2b:0x7e0839b58febce81!8m2!3d-0.4510055!4d117.1620361!16s%2Fg%2F1pzt_bx3y?entry=ttu&g_ep=EgoyMDI2MDkwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="btn-drive">
+                    <i class="fa-solid fa-location-dot"></i> Click Location
+                </a>
+            </div>
+
+            <div class="card">
+                <h2><i class="fa-solid fa-note-sticky" style="color: #d97706; margin-right: 8px;"></i> SMB Vihara Muara Dhamma - Vihara Muara Dhamma</h2>
+                <p>Desa Muara Andeh Rt 01 Kec.Muara Samu Kab.Paser Provinsi Kalimantan Timur</p>
+                <a href="https://www.google.com/maps/place/Vihara+Muara+Dhamma/@-2.2609618,115.9012046,17z/data=!4m14!1m7!3m6!1s0x2defe3001ed328cf:0x6f090ada7b67b229!2sVihara+Muara+Dhamma!8m2!3d-2.260962!4d115.903393!16s%2Fg%2F11yf92rpq2!3m5!1s0x2defe3001ed328cf:0x6f090ada7b67b229!8m2!3d-2.260962!4d115.903393!16s%2Fg%2F11yf92rpq2?entry=ttu&g_ep=EgoyMDI2MDkwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="btn-drive">
+                    <i class="fa-solid fa-location-dot"></i> Click Location
+                </a>
+            </div>
+
+            <div class="card">
+                <h2><i class="fa-solid fa-note-sticky" style="color: #d97706; margin-right: 8px;"></i> SMB Sukacita Maitreya - Vihara Selamat Maitreya</h2>
+                <p>Kec.Tanjung Redep Kab.Berau Provinsi Kalimantan Timur</p>
+                <a href="https://www.google.com/maps/place/Vihara+Selamat+Maitreya/@2.1523815,117.5002669,17z/data=!3m1!4b1!4m6!3m5!1s0x320df5a985c6339b:0xa85638680fa53c4d!8m2!3d2.1523815!4d117.5002669!16s%2Fg%2F11c1clnstl?entry=ttu&g_ep=EgoyMDI2MDkwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="btn-drive">
+                    <i class="fa-solid fa-location-dot"></i> Click Location
+                </a>
+            </div>
+
+            <div class="card">
+                <h2><i class="fa-solid fa-note-sticky" style="color: #d97706; margin-right: 8px;"></i> SMB Mekar Padma Kumara - Vihara Vajra Bumi Mulawarman</h2>
+                <p>Jl.K.H. Damanhuri Rt.20 8A/8B Kel.Mugirejo Kec.Sungai Pinang Kota Samarinda Provinsi Kalimantan Timur</p>
+                <a href="https://www.google.com/maps/place/Vihara+Vajra+Bumi+Mulawarman+Samarinda/@-0.4636546,117.1817515,169m/data=!3m1!1e3!4m10!1m2!2m1!1svajra+bumi+samarinda!3m6!1s0x2df5d6042abb9965:0xedc8133d456c850a!8m2!3d-0.4634666!4d117.1822869!15sChR2YWpyYSBidW1pIHNhbWFyaW5kYZIBD2J1ZGRoaXN0X3RlbXBsZeABAA!16s%2Fg%2F11bccmmccd?entry=ttu&g_ep=EgoyMDI2MDkwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="btn-drive">
+                    <i class="fa-solid fa-location-dot"></i> Click Location
+                </a>
+            </div>
+
+            <div class="card">
+                <h2><i class="fa-solid fa-note-sticky" style="color: #d97706; margin-right: 8px;"></i> SMB Satya Dharma Manggala - Vihara Eka Dharma Manggala</h2>
+                <p>Jl. Subulus salam rt. 29, kelurahan sidomulyo, kecamatan samarinda ilir ,kota samarinda, provinsi kalimantan timur</p>
+                <a href="https://www.google.com/maps/place/Vihara+Eka+Dharma+Manggala+Samarinda/@-0.4910413,117.1609832,699m/data=!3m2!1e3!4b1!4m6!3m5!1s0x2df67f6f80f82053:0x714b517d0a306ad7!8m2!3d-0.4910413!4d117.1635581!16s%2Fg%2F1pzqybplh?entry=ttu&g_ep=EgoyMDI2MDkwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="btn-drive">
+                    <i class="fa-solid fa-location-dot"></i> Click Location
+                </a>
+            </div>
+
+            <div class="card">
+                <h2><i class="fa-solid fa-note-sticky" style="color: #d97706; margin-right: 8px;"></i> SMB Dharma Giri Mulia - Vihara Dharma Giri Loka</h2>
+                <p>Jl. Sungai Samu Desa Tanjung Pinang Kec.Muara Samu Kab.Paser Provinsi Kalimantan Timur</p>
+                <a href="https://www.google.com/maps/place/Vihara+Dharma+Giri+Loka/@-2.1665319,115.9203481,234m/data=!3m1!1e3!4m10!1m2!2m1!1sVihara+Dharma+Giri+Loka+paser!3m6!1s0x2df01d003ac55955:0xb9c448b8357094a4!8m2!3d-2.1660441!4d115.9214265!15sCh1WaWhhcmEgRGhhcm1hIEdpcmkgTG9rYSBwYXNlcpIBD2J1ZGRoaXN0X3RlbXBsZeABAA!16s%2Fg%2F11yn2hsg_j?entry=ttu&g_ep=EgoyMDI2MDkwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="btn-drive">
+                    <i class="fa-solid fa-location-dot"></i> Click Location
+                </a>
+            </div>
+
+            <div class="card">
+                <h2><i class="fa-solid fa-note-sticky" style="color: #d97706; margin-right: 8px;"></i> SMB Kalyana Mitta - Buddhayana Buddhist Centre Provinsi Kalimantan Timur (No_Fix)</h2>
+                <p>(1). Jl. K.H. Akhmad Muksin No. 16 RT. 04 Kelurahan Timbau, Kecamatan Tenggarong, Kabupaten Kutai Kartanegara, Provinsi Kalimantan Timur<br>
+                (2). Jalan Ikip Mekarsari RT.24, KelurahanTimbau, Kecamatan Tenggarong, Kab. Kutai Kartanegara</p>
+                <a href="https://www.google.com/maps/place/VIHARA+BUDDHAYANA+BUDDHIS+CENTRE+TENGGARONG/@-0.4440067,116.9747654,699m/data=!3m2!1e3!4b1!4m6!3m5!1s0x2df66562d5c181df:0xf49e0ef0ffb59a3d!8m2!3d-0.4440067!4d116.9773403!16s%2Fg%2F11tsm3j_5y?entry=ttu&g_ep=EgoyMDI2MDkwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="btn-drive">
+                    <i class="fa-solid fa-location-dot"></i> Click Location
+                </a>
+            </div>
+
+            <div class="card">
+                <h2><i class="fa-solid fa-note-sticky" style="color: #d97706; margin-right: 8px;"></i> SMB Dhammabalo - Vihara Dhammabalo</h2>
+                <p>Jl. Mayjend Sutoyo No. 11 RT 44 , Kelurahan Klandasan Ilir, Kecamatan Balikpapan Kota, Kota Balikpapan, Provinsi Kalimantan Timur 76113</p>
+                <a href="https://www.google.com/maps/place/Dhamma+Vihara/@-0.8531714,116.2507595,178948m/data=!3m1!1e3!4m10!1m2!2m1!1svihara+dhamma+vihara!3m6!1s0x2df1471d50f1f3d1:0xa5d0444055d1176!8m2!3d-1.2624491!4d116.8433336!15sChR2aWhhcmEgZGhhbW1hIHZpaGFyYZIBD2J1ZGRoaXN0X3RlbXBsZeABAA!16s%2Fg%2F1hm2z5xjh?entry=ttu&g_ep=EgoyMDI2MDkwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="btn-drive">
+                    <i class="fa-solid fa-location-dot"></i> Click Location
+                </a>
+            </div>
+
+            <div class="card">
+                <h2><i class="fa-solid fa-note-sticky" style="color: #d97706; margin-right: 8px;"></i> SMB Buddhamanggala - Mahavihara Buddhamanggala</h2>
+                <p>JL. MT. Haryono RT. 43 No.153, Graha Indah Ring Road, Kelurahan Batu Ampar, Kecamatan Balikpapan Utara, Kota Balikpapan, Provinsi Kalimantan Timur</p>
+                <a href="https://www.google.com/maps/place/Mahavihara+Buddhamanggala/@-1.2216525,116.8631281,699m/data=!3m2!1e3!4b1!4m6!3m5!1s0x2df14621f05f8029:0x389db8ec2c40939b!8m2!3d-1.2216525!4d116.865703!16s%2Fg%2F1238s6wt?entry=ttu&g_ep=EgoyMDI2MDkwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="btn-drive">
+                    <i class="fa-solid fa-location-dot"></i> Click Location
+                </a>
+            </div>
+
+            <div class="card">
+                <h2><i class="fa-solid fa-note-sticky" style="color: #d97706; margin-right: 8px;"></i> SMB Dharma Setia Tao - Tempat Ibadah Dharma Setia Tao</h2>
+                <p>Jalan Agung tunggal No. 88 Rt.014</p>
+                <a href="https://www.google.com/maps/place/Taokwan+Dharma+Setia+Tao+-+Zhong+Yi+Gong+%E5%BF%A0%E4%B9%89%E5%AE%AB/@-1.2445409,116.8642478,699m/data=!3m2!1e3!4b1!4m6!3m5!1s0x2df14700424337a9:0x3ed6045dc7ce9ae7!8m2!3d-1.2445409!4d116.8668227!16s%2Fg%2F11yvb1cttb?entry=ttu&g_ep=EgoyMDI2MDkwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="btn-drive">
+                    <i class="fa-solid fa-location-dot"></i> Click Location
+                </a>
+            </div>
+
+            <div class="card">
+                <h2><i class="fa-solid fa-note-sticky" style="color: #d97706; margin-right: 8px;"></i> Nava Dhammasekha Mitta Manggala</h2>
+                <p>Jalan MT.Haryono RT.43 No. 153, Graha Indah, Balikpapan Utara, Kota Balikpapan, Kalimantan Timur</p>
+                <a href="https://www.google.com/maps/place/1%C2%B013'19.2%22S+116%C2%B051'54.1%22E/@-1.222,116.8624529,699m/data=!3m2!1e3!4b1!4m4!3m3!8m2!3d-1.222!4d116.8650278?entry=ttu&g_ep=EgoyMDI2MDkwMi4wIKXMDSoASAFQAw%3D%3D" target="_blank" class="btn-drive">
+                    <i class="fa-solid fa-location-dot"></i> Click Location
+                </a>
+            </div>
+        </div>
+
+<!-- TAB 4: SK / BERKAS TAMBAHAN -->
+<div id="tab4" class="tab-content">
+    <div class="card" style="padding: 16px; margin-bottom: 12px;">
+        <h2 style="margin-bottom: 4px;">
+            <i class="fa-solid fa-folder-open" style="color: #d97706; margin-right: 8px;"></i>Berkas Tambahan
+        </h2>
+        <p style="margin-bottom: 0;">Klik ikon untuk Baca Berita</p>
+    </div>
+
+    <div class="berkas-grid">
+        <a href="https://bimasbuddha.kemenag.go.id/" target="_blank" rel="noopener noreferrer" class="icon-card-link" title="Ditjen Bimas Buddha Kemenag RI">
+            <img src="kemenag.png" alt="Logo Kemenag" class="logo-kemenag">
+        </a>
+
+        <a href="https://kaltim.kemenag.go.id/" target="_blank" rel="noopener noreferrer" class="icon-card-link" title="Kemenag RI Kaltim">
+            <img src="kemenag.png" alt="Logo Kemenag" class="logo-kemenag">
+        </a>
+
+        <a href="https://pusaka-v3.kemenag.go.id/" target="_blank" rel="noopener noreferrer" class="icon-card-link" title="Pusaka">
+            <img src="pusaka.jpg" alt="Logo Pusaka Kemenag" class="logo-kemenag">
+        </a>
+    </div>
+</div>
+
+<!-- TAB 5: PDF & MEDIA TOOLS MENU -->
+<div id="tab5" class="tab-content">
+    <!-- Grid Pilihan Tools -->
+    <div class="pdf-tools-grid">
+        <button type="button" class="pdf-tool-btn active" onclick="selectPdfTool('panel-img2pdf', this)">
+            <div class="pdf-tool-icon" style="background: #fef3c7; color: #d97706;">
+                <i class="fa-solid fa-images"></i>
+            </div>
+            <span>Gambar ke PDF</span>
+            <small>Langsung di sini</small>
+        </button>
+
+        <button type="button" class="pdf-tool-btn" onclick="selectPdfTool('panel-pdf2img', this)">
+            <div class="pdf-tool-icon" style="background: #e0f2fe; color: #0284c7;">
+                <i class="fa-solid fa-file-image"></i>
+            </div>
+            <span>PDF ke Gambar</span>
+            <small>Langsung di sini (ZIP)</small>
+        </button>
+
+        <button type="button" class="pdf-tool-btn" onclick="selectPdfTool('panel-compress', this)">
+            <div class="pdf-tool-icon" style="background: #dcfce7; color: #16a34a;">
+                <i class="fa-solid fa-compress"></i>
+            </div>
+            <span>Kompres PDF</span>
+            <small>Kecilkan ukuran</small>
+        </button>
+
+        <button type="button" class="pdf-tool-btn" onclick="selectPdfTool('panel-pdf2word', this)">
+            <div class="pdf-tool-icon" style="background: #dbeafe; color: #2563eb;">
+                <i class="fa-solid fa-file-word"></i>
+            </div>
+            <span>PDF ke Word</span>
+            <small>Format .docx</small>
+        </button>
+
+        <button type="button" class="pdf-tool-btn" onclick="selectPdfTool('panel-pdf2excel', this)">
+            <div class="pdf-tool-icon" style="background: #d1fae5; color: #059669;">
+                <i class="fa-solid fa-file-excel"></i>
+            </div>
+            <span>PDF ke Excel</span>
+            <small>Format .xlsx</small>
+        </button>
+
+        <button type="button" class="pdf-tool-btn" onclick="selectPdfTool('panel-pdf2ppt', this)">
+            <div class="pdf-tool-icon" style="background: #ffedd5; color: #ea580c;">
+                <i class="fa-solid fa-file-powerpoint"></i>
+            </div>
+            <span>PDF ke PPT</span>
+            <small>Format .pptx</small>
+        </button>
+
+        <button type="button" class="pdf-tool-btn" onclick="selectPdfTool('panel-mp42wav', this)">
+            <div class="pdf-tool-icon" style="background: #ede9fe; color: #7c3aed;">
+                <i class="fa-solid fa-file-audio"></i>
+            </div>
+            <span>MP4 to WAV</span>
+            <small>Format .wav</small>
+        </button>
+
+        <button type="button" class="pdf-tool-btn" onclick="selectPdfTool('panel-wav2mp3', this)">
+            <div class="pdf-tool-icon" style="background: #e0f2fe; color: #0284c7;">
+                <i class="fa-solid fa-file-audio"></i>
+            </div>
+            <span>WAV to MP3</span>
+            <small>Format .mp3</small>
+        </button>
+
+        <button type="button" class="pdf-tool-btn" onclick="selectPdfTool('panel-heic2jpg', this)">
+            <div class="pdf-tool-icon" style="background: #fce7f3; color: #db2777;">
+                <i class="fa-solid fa-file-image"></i>
+            </div>
+            <span>HEIC to JPEG</span>
+            <small>Format .jpg</small>
+        </button>
+
+        <button type="button" class="pdf-tool-btn" onclick="selectPdfTool('panel-qrform', this)">
+            <div class="pdf-tool-icon" style="background: #f3e8ff; color: #6d28d9;">
+                <i class="fa-solid fa-qrcode"></i>
+            </div>
+            <span>QR Link / Form</span>
+            <small>Google Form &amp; URL</small>
+        </button>
+    </div>
+
+    <!-- PANEL 1: GAMBAR KE PDF -->
+    <div id="panel-img2pdf" class="pdf-panel active">
+        <div class="card">
+            <h2><i class="fa-solid fa-images" style="color: #d97706; margin-right: 8px;"></i> Convert Gambar ke PDF</h2>
+            <p>Gabungkan foto dokumen atau bukti presensi (JPG/PNG) menjadi satu file PDF.</p>
+
+            <input type="file" id="pdfImageInput" accept="image/*" multiple style="display: none;" onchange="handleImageSelection(event)">
+            <div class="upload-zone" onclick="document.getElementById('pdfImageInput').click()">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <p>Pilih Foto / Gambar</p>
+                <span>Bisa pilih lebih dari 1 foto sekaligus (JPG, PNG)</span>
+            </div>
+
+            <div id="pdfPreviewGrid" class="pdf-preview-grid"></div>
+
+            <div class="input-group">
+                <label for="pdfFileName">Nama File PDF Hasil:</label>
+                <input type="text" id="pdfFileName" class="input-field" placeholder="Contoh: Bukti_Presensi_2026" value="Dokumen_DigitalHub">
+            </div>
+
+            <button type="button" class="btn-drive btn-primary" id="convertPdfBtn" onclick="generatePDF()">
+                <i class="fa-solid fa-file-export"></i>
+                <span>Convert &amp; Download PDF</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- PANEL 2: PDF KE GAMBAR -->
+    <div id="panel-pdf2img" class="pdf-panel">
+        <div class="card">
+            <h2><i class="fa-solid fa-file-image" style="color: #0284c7; margin-right: 8px;"></i> Convert PDF ke Gambar (JPG)</h2>
+            <p>Ubah setiap halaman file PDF menjadi gambar JPG beresolusi jernih (dikemas otomatis dalam file .ZIP).</p>
+
+            <input type="file" id="pdfToImgInput" accept="application/pdf" style="display: none;" onchange="handlePdfToImgSelection(event)">
+            <div class="upload-zone" onclick="document.getElementById('pdfToImgInput').click()">
+                <i class="fa-solid fa-file-arrow-up"></i>
+                <p>Pilih File PDF</p>
+                <span>Klik untuk memilih file .pdf</span>
+            </div>
+
+            <div id="pdfToImgInfo" class="file-info-box" style="display: none;">
+                <div><strong>File:</strong> <span id="p2iFileName">-</span></div>
+                <div><strong>Ukuran:</strong> <span id="p2iFileSize">-</span></div>
+            </div>
+
+            <button type="button" class="btn-drive btn-primary" id="convertPdfToImgBtn" onclick="convertPdfToImages()">
+                <i class="fa-solid fa-download"></i>
+                <span>Convert &amp; Download Gambar (.ZIP)</span>
+            </button>
+
+            <div id="pdfToImgResultBox" class="compress-result-box"></div>
+        </div>
+    </div>
+
+    <!-- PANEL 3: KOMPRES PDF -->
+    <div id="panel-compress" class="pdf-panel">
+        <div class="card">
+            <h2><i class="fa-solid fa-compress" style="color: #16a34a; margin-right: 8px;"></i> Kompres Ukuran PDF</h2>
+            <p>Kecilkan ukuran file PDF (paling optimal untuk PDF hasil scan/foto).</p>
+
+            <input type="file" id="compressPdfInput" accept="application/pdf" style="display: none;" onchange="handleCompressFileSelection(event)">
+            <div class="upload-zone" onclick="document.getElementById('compressPdfInput').click()">
+                <i class="fa-solid fa-file-zipper"></i>
+                <p>Pilih File PDF</p>
+                <span>Klik untuk memilih 1 file .pdf</span>
+            </div>
+
+            <div id="compressFileInfo" class="file-info-box" style="display: none;">
+                <div><strong>File:</strong> <span id="compFileName">-</span></div>
+                <div><strong>Ukuran Awal:</strong> <span id="compOrigSize">-</span></div>
+            </div>
+
+            <div class="input-group">
+                <label for="compressionLevel">Level Kompresi:</label>
+                <select id="compressionLevel" class="input-field">
+                    <option value="light">Ringan (Kualitas tinggi, skala 1.3x, JPEG 0.75)</option>
+                    <option value="medium" selected>Sedang (Seimbang, skala 1.0x, JPEG 0.58)</option>
+                    <option value="max">Hemat Maksimal (Ukuran paling kecil, skala 0.8x, JPEG 0.40)</option>
+                </select>
+            </div>
+
+            <button type="button" class="btn-drive btn-primary" id="compressPdfBtn" onclick="compressPDF()">
+                <i class="fa-solid fa-down-left-and-up-right-to-center"></i>
+                <span>Kompres &amp; Download PDF</span>
+            </button>
+
+            <div id="compressResultBox" class="compress-result-box"></div>
+        </div>
+    </div>
+
+    <!-- PANEL 4: PDF KE WORD -->
+    <div id="panel-pdf2word" class="pdf-panel">
+        <div class="card">
+            <h2><i class="fa-regular fa-file-word" style="color: #2563eb; margin-right: 8px;"></i> Convert PDF ke Word (.docx)</h2>
+            <p>Ekstrak konten PDF menjadi dokumen Word siap olah.</p>
+            <a href="https://www.ilovepdf.com/" target="_blank" rel="noopener noreferrer" class="btn-drive btn-primary">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <span>Buka Konverter PDF ke Word</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- PANEL 5: PDF KE EXCEL -->
+    <div id="panel-pdf2excel" class="pdf-panel">
+        <div class="card">
+            <h2><i class="fa-solid fa-file-excel" style="color: #059669; margin-right: 8px;"></i> Convert PDF ke Excel (.xlsx)</h2>
+            <p>Ekstrak tabel dan data angka dari PDF langsung menjadi spreadsheet Excel siap olah.</p>
+            <a href="https://www.ilovepdf.com/" target="_blank" rel="noopener noreferrer" class="btn-drive btn-primary">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <span>Buka Konverter PDF ke Excel</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- PANEL 6: PDF KE PPT -->
+    <div id="panel-pdf2ppt" class="pdf-panel">
+        <div class="card">
+            <h2><i class="fa-solid fa-file-powerpoint" style="color: #ea580c; margin-right: 8px;"></i> Convert PDF ke PowerPoint (.pptx)</h2>
+            <p>Ubah halaman PDF menjadi slide presentasi PowerPoint (.pptx) yang mudah diedit kembali.</p>
+            <a href="https://www.ilovepdf.com/" target="_blank" rel="noopener noreferrer" class="btn-drive btn-primary">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <span>Buka Konverter PDF ke PPT</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- PANEL 7: MP4 KE WAV -->
+    <div id="panel-mp42wav" class="pdf-panel">
+        <div class="card">
+            <h2><i class="fa-solid fa-file-audio" style="color: #7c3aed; margin-right: 8px;"></i> Konverter MP4 ke WAV</h2>
+            <p>Ekstrak trek audio dari file MP4 menjadi format WAV tanpa perlu upload ke server.</p>
+
+            <div class="input-group">
+                <label for="mp4Input">File MP4</label>
+                <input type="file" id="mp4Input" class="input-field" accept="video/mp4" />
+            </div>
+
+            <div class="input-group">
+                <label for="mp4ModeSelect">Mode Output</label>
+                <select id="mp4ModeSelect" class="input-field">
+                    <option value="original">Original (stereo / sample rate asli)</option>
+                    <option value="speech">Ringan / Voice (Mono, 16kHz)</option>
+                </select>
+            </div>
+
+            <button type="button" class="btn-drive btn-primary" id="mp4ConvertBtn">Convert ke WAV</button>
+            <p id="mp4Status" style="margin-top: 12px;">Pilih file MP4 untuk mulai.</p>
+            <a id="mp4DownloadLink" class="btn-drive" style="display: none; margin-top: 10px;">Download WAV</a>
+        </div>
+    </div>
+
+    <!-- PANEL 8: WAV KE MP3 -->
+    <div id="panel-wav2mp3" class="pdf-panel">
+        <div class="card">
+            <h2><i class="fa-solid fa-file-audio" style="color: #0284c7; margin-right: 8px;"></i> Konverter WAV ke MP3</h2>
+            <p>Ubah file audio WAV menjadi MP3 langsung di browser tanpa upload ke server.</p>
+
+            <div class="input-group">
+                <label for="wavInput">File WAV</label>
+                <input type="file" id="wavInput" class="input-field" accept=".wav,audio/wav,audio/x-wav" />
+            </div>
+
+            <div class="input-group">
+                <label for="mp3BitrateSelect">Bitrate MP3</label>
+                <select id="mp3BitrateSelect" class="input-field">
+                    <option value="128">128 kbps (Ringan / Standar)</option>
+                    <option value="192" selected>192 kbps (Seimbang)</option>
+                    <option value="256">256 kbps (Kualitas Tinggi)</option>
+                </select>
+            </div>
+
+            <button type="button" class="btn-drive btn-primary" id="wavConvertBtn">Convert ke MP3</button>
+            <p id="wavStatus" style="margin-top: 12px;">Pilih file WAV untuk mulai.</p>
+            <a id="wavDownloadLink" class="btn-drive" style="display: none; margin-top: 10px;">Download MP3</a>
+        </div>
+    </div>
+
+    <!-- PANEL 9: HEIC KE JPG -->
+    <div id="panel-heic2jpg" class="pdf-panel">
+        <div class="card">
+            <h2><i class="fa-solid fa-file-image" style="color: #db2777; margin-right: 8px;"></i> Konverter HEIC ke JPG</h2>
+            <p>Ubah foto HEIC/HEIF menjadi JPG langsung di browser.</p>
+
+            <div class="input-group">
+                <label for="heicInput">File HEIC / HEIF</label>
+                <input type="file" id="heicInput" class="input-field" accept=".heic,.heif,image/heic,image/heif" />
+            </div>
+
+            <div class="input-group">
+                <label for="heicQualityRange">Kualitas JPG: <span id="heicQualityValue">90%</span></label>
+                <input type="range" id="heicQualityRange" min="50" max="100" value="90" style="width: 100%;" />
+            </div>
+
+            <button type="button" class="btn-drive btn-primary" id="heicConvertBtn">Convert ke JPG</button>
+            <p id="heicStatus" style="margin-top: 12px;">Pilih file HEIC untuk mulai.</p>
+            <img id="heicPreview" alt="Preview hasil JPG" style="display: none; width: 100%; margin-top: 12px; border-radius: 8px;" />
+            <a id="heicDownloadLink" class="btn-drive" style="display: none; margin-top: 10px;">Download JPG</a>
+        </div>
+    </div>
+
+    <!-- PANEL 10: QR LINK / GOOGLE FORM -->
+    <div id="panel-qrform" class="pdf-panel">
+        <div class="card">
+            <h2><i class="fa-solid fa-qrcode" style="color: #6d28d9; margin-right: 8px;"></i> Link / Google Form ke QR Code</h2>
+            <p>Buat QR Code untuk link Google Form, formulir presensi, atau tautan lainnya langsung di browser.</p>
+
+            <div class="input-group">
+                <label for="qrUrlInput">URL Google Form / Link</label>
+                <input
+                    type="url"
+                    id="qrUrlInput"
+                    class="input-field"
+                    placeholder="https://docs.google.com/forms/d/e/... atau https://forms.gle/..."
+                />
+            </div>
+
+            <div class="input-group">
+                <label for="qrLabelInput">Nama File PNG (opsional)</label>
+                <input
+                    type="text"
+                    id="qrLabelInput"
+                    class="input-field"
+                    value="google-form-qr"
+                    placeholder="contoh: presensi-rapat-qr"
+                />
+            </div>
+
+            <button type="button" class="btn-drive btn-primary" id="qrFormBtn">
+                <i class="fa-solid fa-qrcode"></i>
+                <span>Generate QR Form</span>
+            </button>
+
+            <p id="qrFormStatus" style="margin-top: 10px;"></p>
+
+            <div id="qrFormResult" style="display: none; margin-top: 14px; text-align: center;">
+                <div id="qrFormBox" style="display: inline-block; padding: 12px; background: #fff; border-radius: 10px;"></div>
+                <div style="margin-top: 12px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+                    <button type="button" class="btn-drive" id="qrCopyUrlBtn">Salin Link</button>
+                    <a id="qrFormDownload" class="btn-drive" download="google-form-qr.png">Download PNG</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- BOTTOM NAVIGATION BAR (5 TAB) -->
+<nav class="bottom-nav">
+    <button type="button" class="nav-item active" onclick="switchTab('tab1', this)">
+        <i class="fa-solid fa-layer-group"></i>
+        <span>Data</span>
+    </button>
+    <button type="button" class="nav-item" onclick="switchTab('tab2', this)">
+        <i class="fa-solid fa-music"></i>
+        <span>Musik</span>
+    </button>
+    <button type="button" class="nav-item" onclick="switchTab('tab3', this)">
+        <i class="fa-solid fa-location-dot"></i>
+        <span>Info SMB</span>
+    </button>
+    <button type="button" class="nav-item" onclick="switchTab('tab4', this)">
+        <i class="fa-solid fa-box-archive"></i>
+        <span>Berita</span>
+    </button>
+    <button type="button" class="nav-item" onclick="switchTab('tab5', this)">
+        <i class="fa-solid fa-file-pdf"></i>
+        <span>Tools PDF Etc</span>
+    </button>
+</nav>
+
+<!-- Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+<script type="module">
+    try {
+        const mod = await import('https://esm.sh/@breezystack/lamejs@1.2.7');
+        if (typeof mod.Mp3Encoder === 'function') {
+            window.__Mp3Encoder = mod.Mp3Encoder;
+        }
+    } catch (err) {
+        console.warn('Gagal memuat @breezystack/lamejs:', err);
+    }
+</script>
+
+<script>
+    if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    function selectPdfTool(panelId, btnEl) {
+        document.querySelectorAll('.pdf-tool-btn').forEach((btn) => btn.classList.remove('active'));
+        document.querySelectorAll('.pdf-panel').forEach((panel) => panel.classList.remove('active'));
+
+        if (btnEl) btnEl.classList.add('active');
+        const targetPanel = document.getElementById(panelId);
+        if (targetPanel) targetPanel.classList.add('active');
+    }
+
+    function formatMB(bytes) {
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function resetObjectUrl(linkEl) {
+        if (linkEl?.dataset?.url) {
+            URL.revokeObjectURL(linkEl.dataset.url);
+            delete linkEl.dataset.url;
+        }
+    }
+
+    /* === MP4 TO WAV === */
+    (() => {
+        const input = document.getElementById('mp4Input');
+        const modeSelect = document.getElementById('mp4ModeSelect');
+        const btn = document.getElementById('mp4ConvertBtn');
+        const statusEl = document.getElementById('mp4Status');
+        const dl = document.getElementById('mp4DownloadLink');
+        if (!input || !btn) return;
+
+        async function resampleAudio(audioBuffer, targetChannels, targetSampleRate) {
+            const frameCount = Math.max(1, Math.ceil(audioBuffer.duration * targetSampleRate));
+            const offlineCtx = new OfflineAudioContext(targetChannels, frameCount, targetSampleRate);
+            const source = offlineCtx.createBufferSource();
+            source.buffer = audioBuffer;
+            source.connect(offlineCtx.destination);
+            source.start(0);
+            return await offlineCtx.startRendering();
+        }
+
+        function encodeWAV(audioBuffer) {
+            const numChannels = audioBuffer.numberOfChannels;
+            const sampleRate = audioBuffer.sampleRate;
+            const length = audioBuffer.length;
+            const bytesPerSample = 2;
+            const blockAlign = numChannels * bytesPerSample;
+            const dataSize = length * blockAlign;
+            const buffer = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(buffer);
+
+            const writeString = (offset, str) => {
+                for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+            };
+
+            writeString(0, 'RIFF');
+            view.setUint32(4, 36 + dataSize, true);
+            writeString(8, 'WAVE');
+            writeString(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, numChannels, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * blockAlign, true);
+            view.setUint16(32, blockAlign, true);
+            view.setUint16(34, 16, true);
+            writeString(36, 'data');
+            view.setUint32(40, dataSize, true);
+
+            const channels = Array.from({ length: numChannels }, (_, c) => audioBuffer.getChannelData(c));
+            let offset = 44;
+            for (let i = 0; i < length; i++) {
+                for (let c = 0; c < numChannels; c++) {
+                    const sample = Math.max(-1, Math.min(1, channels[c][i]));
+                    const pcm = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
+                    view.setInt16(offset, pcm, true);
+                    offset += 2;
+                }
+            }
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+
+        btn.addEventListener('click', async () => {
+            const file = input.files?.[0];
+            if (!file) {
+                if (statusEl) statusEl.textContent = 'Silakan pilih file MP4 terlebih dahulu.';
+                return;
+            }
+
+            btn.disabled = true;
+            if (dl) {
+                dl.style.display = 'none';
+                resetObjectUrl(dl);
+            }
+
+            try {
+                if (statusEl) statusEl.textContent = 'Membaca & mendecode audio dari MP4...';
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const tempCtx = new AudioCtx();
+                let decoded;
+                try {
+                    decoded = await tempCtx.decodeAudioData(await file.arrayBuffer());
+                } finally {
+                    await tempCtx.close().catch(() => {});
+                }
+
+                if (modeSelect?.value === 'speech') {
+                    if (statusEl) statusEl.textContent = 'Melakukan downsample ke Mono 16kHz...';
+                    decoded = await resampleAudio(decoded, 1, 16000);
+                }
+
+                const wavBlob = encodeWAV(decoded);
+                const url = URL.createObjectURL(wavBlob);
+                const baseName = file.name.replace(/\.[^/.]+$/, '');
+                const suffix = modeSelect?.value === 'speech' ? '_16k_mono' : '';
+                const outName = `${baseName}${suffix}.wav`;
+
+                if (dl) {
+                    dl.href = url;
+                    dl.dataset.url = url;
+                    dl.download = outName;
+                    dl.textContent = `Download ${outName} (${formatMB(wavBlob.size)})`;
+                    dl.style.display = 'inline-flex';
+                }
+                if (statusEl) statusEl.textContent = `Selesai! (${decoded.numberOfChannels}ch, ${decoded.sampleRate} Hz)`;
+            } catch (err) {
+                console.error(err);
+                if (statusEl) statusEl.textContent = 'Gagal memproses file: ' + (err?.message || err);
+            } finally {
+                btn.disabled = false;
+            }
+        });
+    })();
+
+    /* === WAV TO MP3 === */
+    (() => {
+        const input = document.getElementById('wavInput');
+        const bitrateSelect = document.getElementById('mp3BitrateSelect');
+        const btn = document.getElementById('wavConvertBtn');
+        const statusEl = document.getElementById('wavStatus');
+        const dl = document.getElementById('wavDownloadLink');
+        if (!input || !btn) return;
+
+        const SUPPORTED_SAMPLE_RATES = new Set([48000, 44100, 32000, 24000, 22050, 16000]);
+
+        function getMp3EncoderClass() {
+            if (typeof window.__Mp3Encoder === 'function') return window.__Mp3Encoder;
+            if (typeof window.lamejs?.Mp3Encoder === 'function') return window.lamejs.Mp3Encoder;
+            if (typeof window.Mp3Encoder === 'function') return window.Mp3Encoder;
+            return null;
+        }
+
+        function floatTo16BitPCM(float32Array) {
+            const out = new Int16Array(float32Array.length);
+            for (let i = 0; i < float32Array.length; i++) {
+                const s = Math.max(-1, Math.min(1, float32Array[i]));
+                out[i] = s < 0 ? Math.round(s * 0x8000) : Math.round(s * 0x7fff);
+            }
+            return out;
+        }
+
+        async function decodeAndNormalizeWav(file) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            const ctx = new AudioCtx();
+            let decoded;
+            try {
+                decoded = await ctx.decodeAudioData(await file.arrayBuffer());
+            } finally {
+                await ctx.close().catch(() => {});
+            }
+
+            const channels = Math.min(2, Math.max(1, decoded.numberOfChannels));
+            const needsResample = !SUPPORTED_SAMPLE_RATES.has(decoded.sampleRate);
+            const needsChannelDownmix = decoded.numberOfChannels > 2;
+
+            if (!needsResample && !needsChannelDownmix) return decoded;
+
+            const targetRate = needsResample ? 44100 : decoded.sampleRate;
+            const frameCount = Math.max(1, Math.ceil(decoded.duration * targetRate));
+            const offline = new OfflineAudioContext(channels, frameCount, targetRate);
+            const src = offline.createBufferSource();
+            src.buffer = decoded;
+            src.connect(offline.destination);
+            src.start(0);
+            return await offline.startRendering();
+        }
+
+        async function assertValidMp3Blob(blob) {
+            if (!blob || blob.size < 256) {
+                throw new Error('Hasil encode MP3 terlalu kecil atau kosong.');
+            }
+            const bytes = new Uint8Array(await blob.slice(0, 4).arrayBuffer());
+            const ascii = String.fromCharCode(bytes[0], bytes[1], bytes[2]);
+            if (ascii === 'RIFF') throw new Error('Output terdeteksi sebagai WAV (RIFF), dibatalkan.');
+
+            const hasId3 = ascii === 'ID3';
+            const hasFrameSync = bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0;
+            if (!hasId3 && !hasFrameSync) throw new Error('Header output bukan MP3 valid.');
+        }
+
+        function encodeWavToMp3(audioBuffer, kbps, Mp3EncoderClass) {
+            const channels = Math.min(2, Math.max(1, audioBuffer.numberOfChannels));
+            const sampleRate = audioBuffer.sampleRate;
+            const encoder = new Mp3EncoderClass(channels, sampleRate, kbps);
+
+            const left = floatTo16BitPCM(audioBuffer.getChannelData(0));
+            const right = channels > 1 ? floatTo16BitPCM(audioBuffer.getChannelData(1)) : null;
+
+            const blockSize = 1152;
+            const mp3Chunks = [];
+            let totalBytes = 0;
+
+            for (let i = 0; i < left.length; i += blockSize) {
+                const leftChunk = left.subarray(i, i + blockSize);
+                const encoded =
+                    channels > 1 && right
+                        ? encoder.encodeBuffer(leftChunk, right.subarray(i, i + blockSize))
+                        : encoder.encodeBuffer(leftChunk);
+
+                if (encoded && encoded.length > 0) {
+                    const chunk = new Uint8Array(encoded);
+                    mp3Chunks.push(chunk);
+                    totalBytes += chunk.byteLength;
+                }
+            }
+
+            const flushed = encoder.flush();
+            if (flushed && flushed.length > 0) {
+                const chunk = new Uint8Array(flushed);
+                mp3Chunks.push(chunk);
+                totalBytes += chunk.byteLength;
+            }
+
+            if (totalBytes === 0) throw new Error('Encoder MP3 menghasilkan data kosong.');
+            return new Blob(mp3Chunks, { type: 'audio/mpeg' });
+        }
+
+        btn.addEventListener('click', async () => {
+            const file = input.files?.[0];
+            if (!file) {
+                if (statusEl) statusEl.textContent = 'Silakan pilih file WAV terlebih dahulu.';
+                return;
+            }
+
+            const Mp3EncoderClass = getMp3EncoderClass();
+            if (!Mp3EncoderClass) {
+                if (statusEl) statusEl.textContent = 'Encoder MP3 belum siap. Coba muat ulang atau periksa koneksi.';
+                return;
+            }
+
+            btn.disabled = true;
+            if (dl) {
+                dl.style.display = 'none';
+                dl.removeAttribute('href');
+                dl.removeAttribute('download');
+                resetObjectUrl(dl);
+            }
+
+            try {
+                if (statusEl) statusEl.textContent = 'Membaca & mendecode WAV...';
+                const decoded = await decodeAndNormalizeWav(file);
+
+                const kbps = Number(bitrateSelect?.value || 192);
+                if (statusEl) statusEl.textContent = `Meng-encode ke MP3 (${kbps} kbps)...`;
+                const mp3Blob = encodeWavToMp3(decoded, kbps, Mp3EncoderClass);
+                await assertValidMp3Blob(mp3Blob);
+
+                const url = URL.createObjectURL(mp3Blob);
+                const baseName = file.name.replace(/\.[^/.]+$/, '').trim() || 'audio';
+                const outName = `${baseName}.mp3`;
+
+                if (dl) {
+                    dl.href = url;
+                    dl.dataset.url = url;
+                    dl.setAttribute('download', outName);
+                    dl.textContent = `Download ${outName} (${formatMB(mp3Blob.size)})`;
+                    dl.style.display = 'inline-flex';
+                }
+                if (statusEl) statusEl.textContent = `Selesai! (${decoded.numberOfChannels}ch, ${decoded.sampleRate} Hz, ${kbps} kbps)`;
+            } catch (err) {
+                console.error(err);
+                if (statusEl) statusEl.textContent = 'Gagal mengonversi: ' + (err?.message || err);
+            } finally {
+                btn.disabled = false;
+            }
+        });
+    })();
+
+    /* === HEIC TO JPG === */
+    (() => {
+        const input = document.getElementById('heicInput');
+        const qualityRange = document.getElementById('heicQualityRange');
+        const qualityValue = document.getElementById('heicQualityValue');
+        const btn = document.getElementById('heicConvertBtn');
+        const statusEl = document.getElementById('heicStatus');
+        const preview = document.getElementById('heicPreview');
+        const dl = document.getElementById('heicDownloadLink');
+        if (!input || !btn) return;
+
+        qualityRange?.addEventListener('input', () => {
+            if (qualityValue) qualityValue.textContent = `${qualityRange.value}%`;
+        });
+
+        btn.addEventListener('click', async () => {
+            const file = input.files?.[0];
+            if (!file) {
+                if (statusEl) statusEl.textContent = 'Silakan pilih file HEIC terlebih dahulu.';
+                return;
+            }
+            if (typeof heic2any === 'undefined') {
+                if (statusEl) statusEl.textContent = 'Library heic2any gagal dimuat. Periksa koneksi internet.';
+                return;
+            }
+
+            btn.disabled = true;
+            if (dl) {
+                dl.style.display = 'none';
+                resetObjectUrl(dl);
+            }
+            if (preview) preview.style.display = 'none';
+
+            try {
+                if (statusEl) statusEl.textContent = 'Sedang mengonversi HEIC ke JPG...';
+                const converted = await heic2any({
+                    blob: file,
+                    toType: 'image/jpeg',
+                    quality: Number(qualityRange?.value ?? 90) / 100
+                });
+
+                const resultBlob = Array.isArray(converted) ? converted[0] : converted;
+                const url = URL.createObjectURL(resultBlob);
+                const baseName = file.name.replace(/\.[^/.]+$/, '');
+                const outName = `${baseName}.jpg`;
+
+                if (preview) {
+                    preview.src = url;
+                    preview.style.display = 'block';
+                }
+
+                if (dl) {
+                    dl.href = url;
+                    dl.dataset.url = url;
+                    dl.download = outName;
+                    dl.textContent = `Download ${outName} (${formatMB(resultBlob.size)})`;
+                    dl.style.display = 'inline-flex';
+                }
+                if (statusEl) statusEl.textContent = 'Selesai!';
+            } catch (err) {
+                console.error(err);
+                if (statusEl) statusEl.textContent = 'Gagal mengonversi: ' + (err?.message || err);
+            } finally {
+                btn.disabled = false;
+            }
+        });
+    })();
+
+    /* === QR LINK / GOOGLE FORM === */
+    (() => {
+        const urlInput = document.getElementById('qrUrlInput');
+        const labelInput = document.getElementById('qrLabelInput');
+        const btn = document.getElementById('qrFormBtn');
+        const statusEl = document.getElementById('qrFormStatus');
+        const resultWrap = document.getElementById('qrFormResult');
+        const box = document.getElementById('qrFormBox');
+        const copyBtn = document.getElementById('qrCopyUrlBtn');
+        const dl = document.getElementById('qrFormDownload');
+        if (!urlInput || !btn) return;
+
+        function normalizeAndValidateUrl(raw) {
+            let value = raw.trim();
+            if (!value) return { ok: false, msg: 'Masukkan link Google Form terlebih dahulu.' };
+            if (!/^https?:\/\//i.test(value)) value = 'https://' + value;
+
+            let parsed;
+            try {
+                parsed = new URL(value);
+            } catch {
+                return { ok: false, msg: 'Format URL tidak valid.' };
+            }
+
+            if (!['http:', 'https:'].includes(parsed.protocol)) {
+                return { ok: false, msg: 'Hanya mendukung tautan HTTP/HTTPS.' };
+            }
+
+            const host = parsed.hostname.toLowerCase();
+            const isGForm =
+                host === 'forms.gle' ||
+                (host.endsWith('google.com') && parsed.pathname.includes('/forms'));
+
+            return {
+                ok: true,
+                url: parsed.toString(),
+                msg: isGForm ? 'Link Google Form terdeteksi.' : 'QR dibuat untuk tautan umum.'
+            };
+        }
+
+        function renderQrToDownload(text, safeName) {
+            box.innerHTML = '';
+            new QRCode(box, {
+                text,
+                width: 220,
+                height: 220,
+                correctLevel: QRCode.CorrectLevel.M
+            });
+
+            requestAnimationFrame(() => {
+                const canvas = box.querySelector('canvas');
+                const img = box.querySelector('img');
+                const src = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+                if (!src) {
+                    if (statusEl) statusEl.textContent = 'Gagal membuat gambar QR.';
+                    return;
+                }
+                dl.href = src;
+                dl.download = `${safeName}.png`;
+                if (resultWrap) resultWrap.style.display = 'block';
+            });
+        }
+
+        btn.addEventListener('click', () => {
+            const check = normalizeAndValidateUrl(urlInput.value);
+            if (!check.ok) {
+                if (statusEl) statusEl.textContent = check.msg;
+                return;
+            }
+            if (typeof QRCode === 'undefined') {
+                if (statusEl) statusEl.textContent = 'Library QRCode belum termuat. Periksa koneksi internet.';
+                return;
+            }
+
+            urlInput.value = check.url;
+            const safeName = (labelInput?.value || 'google-form-qr')
+                .trim()
+                .replace(/[^a-zA-Z0-9_-]+/g, '_');
+
+            renderQrToDownload(check.url, safeName);
+            if (statusEl) statusEl.textContent = `${check.msg} Siap diunduh.`;
+        });
+
+        copyBtn?.addEventListener('click', async () => {
+            if (!urlInput.value) return;
+            try {
+                await navigator.clipboard.writeText(urlInput.value);
+                if (statusEl) statusEl.textContent = 'Link berhasil disalin.';
+            } catch {
+                if (statusEl) statusEl.textContent = 'Gagal menyalin otomatis, salin manual dari kolom input.';
+            }
+        });
+    })();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
+        /* ================= 1. TAB SWITCHER ================= */
+        function switchTab(tabId, navElement) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-item').forEach(nav => {
+                nav.classList.remove('active');
+            });
+            document.getElementById(tabId).classList.add('active');
+            navElement.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* Switcher Sub-Menu PDF di Tab 5 */
+        function selectPdfTool(panelId, btnElement) {
+            document.querySelectorAll('.pdf-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.pdf-tool-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(panelId).classList.add('active');
+            btnElement.classList.add('active');
+        }
+
+        /* ================= 2. MUSIC PLAYER LOGIC (TAB 2) ================= */
+        const playlistData = [
+     {
+        title :"Imagine Dragons 01",
+        artist: "Imagine Dragons",
+        src: "https://github.com/MrSukses89/my_music/raw/refs/heads/main/IMAGINE%20DRAGONS%2001.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+
+  {
+        title :"Ebit G ad 01",
+        artist: "Imagine Dragons",
+        src: "https://github.com/MrSukses89/my_music/raw/refs/heads/main/Ebit%20G%2001.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+
+  {
+        title :"Ebit G ad 02",
+        artist: "Imagine Dragons",
+        src: "https://github.com/MrSukses89/my_music/raw/refs/heads/main/Ebit%20G%2002.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+
+
+
+
+{
+        title :"Via Vallen 01",
+        artist: "Via V",
+        src: "https://github.com/MrSukses89/my_music/raw/refs/heads/main/Via%20V%2001.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+
+{
+        title :"Via Vallen 02",
+        artist: "Via V",
+        src: "https://github.com/MrSukses89/my_music/raw/refs/heads/main/Via%20V%2002.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+{
+        title :"Via Vallen 03",
+        artist: "Via V",
+        src: "https://github.com/MrSukses89/my_music/raw/refs/heads/main/Via%20V%2003.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+
+
+
+    
+     { 
+     title: "Ed Sheeran - 01", 
+     artist: "Ed Sheeran", 
+     src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/ed%20sheeran%2001.mp3", 
+     cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" 
+     },
+      
+      { 
+      title: "Ed Sheeran - 02", 
+      artist: "Ed Sheeran", 
+      src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/ed%20sheeran%2002.mp3", 
+      cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" 
+      },
+      
+      { 
+      title: "Ed Sheeran - 03", 
+      artist: "Ed Sheeran", 
+      src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/ed%20sheeran%2003.mp3", 
+      cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" 
+      },
+          { title: "Viera - 01", artist: "Various Artists", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/viera%2001.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Viera - 02", artist: "Various Artists", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/viera%2002.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+  { title: "Adele - 01", artist: "Adele", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/adele%2001.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Adele - 02", artist: "Adele", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/adele%2002.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Adele - 03", artist: "Adele", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/adele%2003.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+     
+    {
+        title: "Bon Jovi - 01",
+        artist: "Bon Jovi",
+        // Link sudah diperbaiki ke format RAW yang benar
+         src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/bon%20jovi%2001.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+{
+        title: "Bon Jovi - 02",
+        artist: "Bon Jovi",
+        // Link sudah diperbaiki ke format RAW yang benar
+         src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/bon%20jovi%2002.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+{
+        title: "Bon Jovi - 03",
+        artist: "Bon Jovi",
+        // Link sudah diperbaiki ke format RAW yang benar
+         src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/bon%20jovi%2003.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+{
+    title: "Bon Jovi - 04",
+    artist: "Bon Jovi",
+    // Link sudah diperbaiki ke format RAW yang benar
+    src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/bon%20jovi%2004.mp3",
+    cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+},
+{
+    title: "Aku Milikmu",
+    artist: "Dewa 19",
+    // Link sudah diperbaiki ke format RAW yang benar
+    src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/Aku%20Milikmu%20-%20Dewa%2019.mp3",
+    cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+},
+
+
+     {
+        title :"Cold Play 01",
+        artist: "Cold Play",
+        src: "https://github.com/MrSukses89/my_music/raw/refs/heads/main/Cold%20Play%2001.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+    {
+        title :"Cold Play 02",
+        artist: "Cold Play",
+        src: "https://github.com/MrSukses89/my_music/raw/refs/heads/main/Cold%20Play%2002.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+    {
+        title :"Cold Play 03",
+        artist: "Cold Play",
+        src: "https://github.com/MrSukses89/my_music/raw/refs/heads/main/Cold%20Play%2003.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+
+    
+    {
+        title :"Counrtry 01",
+        artist: "Country",
+        src: "https://github.com/MrSukses89/my_music/raw/refs/heads/main/Country%2001.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+    
+    {
+        title :"Counrtry 02",
+        artist: "Country",
+        src: "https://github.com/MrSukses89/my_music/raw/refs/heads/main/Country%2002.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+   
+        {
+            title: "Magic",
+            artist: "Rude",
+            src: "https://github.com/MrSukses89/my_music/raw/refs/heads/main/MAGIC!%20-%20Rude.mp3",
+            cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+        },
+        {
+            title: "童话 Tong Hua",
+            artist: "Michael Wong 光良 Fairy Tale",
+            src: "https://github.com/MrSukses89/my_music/raw/refs/heads/main/Michael%20Wong%20%E5%85%89%E8%89%AF%20Fairy%20Tale%20%E7%AB%A5%E8%AF%9D%20Tong%20Hua.mp3",
+            cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+        },
+        
+{
+  title: "朋友 Pengyou",
+  artist: "周华健 Zhou Hua Jian",
+  src: "https://github.com/MrSukses89/my_music/raw/refs/heads/main/%E6%9C%8B%E5%8F%8B%20Pengyou%20-%20%E5%91%A8%E5%8D%8E%E5%81%A5%20Zhou%20Hua%20Jian%20%5BPinyin%20%20Translate%5D.mp3",
+  cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+},
+
+
+{
+  title: "七里香 Orange Jasmine",
+  artist: "周杰倫 Jay Chou",
+  src: "https://github.com/MrSukses89/my_music/raw/refs/heads/main/%E5%91%A8%E6%9D%B0%E5%80%AB%20Jay%20Chou%E3%80%90%E4%B8%83%E9%87%8C%E9%A6%99%20Orange%20Jasmine%E3%80%91-Official%20Music%20Video%20-%20(128%20Kbps).mp3",
+  cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+},
+
+{
+  title: "What's goin on",
+  artist: "Varius Artists",
+  src: "https://github.com/MrSukses89/my_music/raw/refs/heads/main/What's%20up%20%204%20Non%20Blondes%20Reggae%20Style%20Cover(Whats%20going%20on).mp3",
+  cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+},
+
+{
+  title: "Reggae Collection 01",
+  artist: "Varius artist",
+  src: "https://github.com/MrSukses89/my_music/raw/refs/heads/main/Reggae%20Collection%2001.mp3",
+  cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80",
+},
+{
+  title: "Reggae Collection 02",
+  artist: "Varius Artists",
+  src:"https://github.com/MrSukses89/my_music/raw/refs/heads/main/Reggae%20Collection%2002.mp3",
+  cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80",
+},
+
+{
+  title: "Positiv Morning 01",
+  artist: "Varius Artists",
+  src: "https://github.com/MrSukses89/my_music/raw/refs/heads/main/Positiv%20Morning%2001.mp3",
+  cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80",
+},
+{
+  title: "Positiv Morning 02",
+  artist: "Various Artists",
+  src: "https://github.com/MrSukses89/my_music/raw/refs/heads/main/Positiv%20Morning%2002.mp3",
+  cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80",
+},
+{
+  title: "Positive Morning 03",
+  artist: "Varius Artists",
+  src:"https://github.com/MrSukses89/my_music/raw/refs/heads/main/Positiv%20Morning%2003.mp3",
+  cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80",
+},
+
+{
+  title: "Outside the Window",
+  artist: "Varius artist",
+src: "https://github.com/MrSukses89/my_music/raw/refs/heads/main/out%20side%20the%20window.mp3",
+cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+},
+
+{
+        title: "Whataya Want From Me",
+        artist: "Adam Lambert",
+      src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/what_from_me.mp3",
+      cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+      },
+      {
+        title: "A Thousand Miles",
+        artist: "Vanessa Carlton",
+        src: "https://github.com/MrSukses89/my_music/raw/refs/heads/main/Vanessa%20Carlton%20-%20A%20Thousand%20Miles.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+
+      },
+      { title: "Hall of Fame", artist: "The Script ft. will.i.am", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/hall%20of%20fame.mp3", cover: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=500&q=80" },
+      { title: "Stronghold Sound 01", artist: "Stronghold", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/stronghold%20sound01.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Stronghold Sound 02", artist: "Stronghold", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/stronghold%20sound02.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Stronghold Sound 03", artist: "Stronghold", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/stronghold%20sound03.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Stronghold Sound 04", artist: "Stronghold", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/stronghold%20sound04.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "It's My Life", artist: "Bon Jovi", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/its_My_Life.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Green Day - 21 Guns", artist: "Green Day", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/Green%20Day_21%20Gun.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Iris", artist: "Goo Goo Dolls", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/Iris.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Don't Cry", artist: "Guns N' Roses", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/dont%20cry%20gnr.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Bad Liar", artist: "Imagine Dragons", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/bad%20liar.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "In The End", artist: "Linkin Park", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/in%20the%20end.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Young Dumb & Broke", artist: "Khalid", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/young_dumb.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Slow Dancing in the Burning Room", artist: "John Mayer", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/slow_dacing.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Can We Kiss Forever?", artist: "Kina ft. Adriana Proenza", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/can_we_kiss.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Poker Face", artist: "Lady Gaga", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/poker_face.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Rain On Me", artist: "Lady Gaga & Ariana Grande", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/rain_on_me.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Numb", artist: "Linkin Park", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/numb.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Perfect", artist: "Simple Plan", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/Perfect_simpel.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Surender", artist: "Natalie Taylor", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/surender.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Something Like This", artist: "The Chainsmokers & Coldplay", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/something%20like%20this.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Akatsuki No Ito", artist: "Wakaki", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/akatsuki%20no%20ito.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "What I've Done", artist: "Linkin Park", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/what%20ive%20done.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Where You Will Go", artist: "OneRepublic", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/where%20you%20will%20go.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Avenged Sevenfold - Hail To The King 01", artist: "Avenged Sevenfold", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/avenged%2001.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Avenged Sevenfold - Hail To The King 02", artist: "Avenged Sevenfold", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/avenged%2002.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Avenged Sevenfold - Hail To The King 03", artist: "Avenged Sevenfold", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/avenged%2003.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Avenged Sevenfold - Hail To The King 04", artist: "Avenged Sevenfold", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/avenged%2004.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Barat - 01", artist: "Various Artists", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/barat%2001.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Barat - 02", artist: "Various Artists", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/barat%2002.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Barat - 03", artist: "Various Artists", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/barat%2003.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Ghibli - 01", artist: "Various Artists", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/ghibli%2001.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Ghibli - 02", artist: "Various Artists", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/gibli%2002.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "River flow rock", artist: "Various Artists", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/River%20Flow%20Rock.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Rock - 01", artist: "Various Artists", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/rock%2001.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Rock - 02", artist: "Various Artists", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/rock%2002.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Rock - 03", artist: "Various Artists", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/rock%2003.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Getcha", artist: "Sania Twain", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/sania_twain_getcha.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Clasic - 01", artist: "Various Artists", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/clasic%2001.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Clasic - 02", artist: "Various Artists", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/clasic%2002.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Clasic - 03", artist: "Various Artists", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/clasic%2003.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Clasic - 04", artist: "Various Artists", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/clasic%2004.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Clasic - 05", artist: "Various Artists", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/clasic%2005.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Clasic - 06", artist: "Various Artists", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/clasic%2006.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Clasic - 07", artist: "Various Artists", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/clasic%2007.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Clasic - 08", artist: "Various Artists", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/clasic%2008.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "yiruma - 01", artist: "Various Artists", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/yiruma%2001.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "yiruma - 02", artist: "Various Artists", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/yiruma%2002.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Padi - 01", artist: "Padi", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/padi%2001.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Padi - 02", artist: "Padi", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/padi%2002.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Padi - 03", artist: "Padi", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/padi%2003.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+  
+      { title: "Didi Kempot - 01", artist: "Didi Kempot", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/didi%20kempot%2001.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Didi Kempot - 02", artist: "Didi Kempot", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/didi%20kempot%2002.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Didi Kempot - 03", artist: "Didi Kempot", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/didi%20kempot%2003.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Daughtry", artist: "Daughtry", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/Daughtry.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Scorpion - 01", artist: "Scorpion", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/Sorpion%2001.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Scorpion 02", artist: "Scorpion", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/Sorpion%2002.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Scorpion - 03", artist: "Scorpion", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/Sorpion%2003.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Andmesh - 01", artist: "Andmesh", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/andmesh%2001.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Andmesh - 02", artist: "Andmesh", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/andmesh%2002.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Ungu - 01", artist: "Ungu", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/ungu%2001.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Ungu - 02", artist: "Ungu", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/ungu%2002.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Ungu - 03", artist: "Ungu", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/ungu%2003.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Noah - 01", artist: "Noah", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/noah%20001.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Noah - 02", artist: "Noah", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/noah%2002.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Noah - 03", artist: "Noah", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/noah%2003.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Noah - 04", artist: "Noah", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/noah%2004.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Noah - 05", artist: "Noah", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/noah%2005.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Noah - 06", artist: "Noah", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/noah%2006.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Sheila On 7 - 01", artist: "Sheila On 7", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/sheila%20on%207.%2001.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Sheila On 7 - 02", artist: "Sheila On 7", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/sheila%20on%207.%2002.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Sheila On 7 - 03", artist: "Sheila On 7", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/sheila%20on%207.%2003.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Sheila On 7 - 04", artist: "Sheila On 7", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/sheila%20on%207.%2004.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Naff - 01", artist: "Naff", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/naff%2001.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Naff - 02", artist: "Naff", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/naff%2002.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Naff - 03", artist: "Naff", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/naff%2003.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Geisha - 01", artist: "Geisha", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/geisya%2001.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Geisha - 02", artist: "Geisha", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/geisya%2002.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+    
+      { title: "Dewa 19 - 01", artist: "Dewa 19", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/dewa%2001.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Dewa 19 - 02", artist: "Dewa 19", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/dewa%2002.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Dewa 03", artist: "Dewa 19", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/dewa%2003.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Tiara Andini - 01", artist: "Tiara Andini", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/tiara%20andini%2001.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Tiara Andini - 02", artist: "Tiara Andini", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/tiara%20andini%2002.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Radja - 01", artist: "Radja", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/radja%2001.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      { title: "Radja - 02", artist: "Radja", src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/radja%2002.mp3", cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80" },
+      {
+        title: "Radja - 03",
+        artist: "Radja",
+        src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/radja%2003.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+      },
+      {
+        title: "Indo 2026 - 01",
+        artist: "Various Artists",
+        src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/indo%202026.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+      },
+
+{
+      title: "Indo 2026 - 02",
+        artist: "Various Artists",
+         src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/indo%202026%2002.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+
+
+{
+        title: "Indo 2026 - 03",
+        artist: "Various Artists",
+        // Link sudah diperbaiki ke format RAW yang benar
+         src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/indo%202026%2003.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+{
+        title: "Lagu Cafe - 01",
+        artist: "Various Artists",
+        // Link sudah diperbaiki ke format RAW yang benar
+         src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/lagu%20cafe%2001.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+   },
+{
+        title: "Lagu Cafe - 02",
+        artist: "Various Artists",
+        // Link sudah diperbaiki ke format RAW yang benar
+         src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/lagu%20cafe%2002.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+{
+        title: "Lagu Cafe - 03",
+        artist: "Various Artists",
+        // Link sudah diperbaiki ke format RAW yang benar
+         src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/lagu%20cafe%2003.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+{
+        title: "Lagu Cafe - 04",
+        artist: "Various Artists",
+        // Link sudah diperbaiki ke format RAW yang benar
+         src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/lagu%20cafe%2004.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+{
+        title: "Lagu Cafe - 05",
+        artist: "Various Artists",
+        // Link sudah diperbaiki ke format RAW yang benar
+         src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/lagu%20cafe%2005.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+{
+        title: "Lagu Cafe - 06",
+        artist: "Various Artists",
+        // Link sudah diperbaiki ke format RAW yang benar
+         src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/lagu%20cafe%2006.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+{
+        title: "Bon Jovi - 01",
+        artist: "Bon Jovi",
+        // Link sudah diperbaiki ke format RAW yang benar
+         src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/bon%20jovi%2001.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+{
+        title: "Bon Jovi - 02",
+        artist: "Bon Jovi",
+        // Link sudah diperbaiki ke format RAW yang benar
+         src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/bon%20jovi%2002.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+{
+        title: "Bon Jovi - 03",
+        artist: "Bon Jovi",
+        // Link sudah diperbaiki ke format RAW yang benar
+         src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/bon%20jovi%2003.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+{
+        title: "Bon Jovi - 04",
+        artist: "Bon Jovi",
+        // Link sudah diperbaiki ke format RAW yang benar
+         src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/bon%20jovi%2004.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+{
+        title: "Jamrud - 01",
+        artist: "Jamrud",
+        // Link sudah diperbaiki ke format RAW yang benar
+         src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/jamrud%2001.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+   },
+{
+        title: "Jamrud - 02",
+        artist: "Jamrud",
+        // Link sudah diperbaiki ke format RAW yang benar
+            src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/jamrud%2002.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+{
+
+        title: "Last Child - 01",
+        artist: "Last Child",
+        // Link sudah diperbaiki ke format RAW yang benar
+         src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/last%20child%2001mp3.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+   },
+{
+        title: "Last Child - 02",
+        artist: "Last Child",
+        // Link sudah diperbaiki ke format RAW yang benar
+         src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/last%20child%2002mp3.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+{
+        title: "Boomerang - 01",
+        artist: "Boomerang",
+        // Link sudah diperbaiki ke format RAW yang benar
+         src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/boomerang%2001.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+{
+        title: "Boomerang - 02",
+        artist: "Boomerang",
+        // Link sudah diperbaiki ke format RAW yang benar
+         src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/boomerang%2002.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+{
+        title: "Kangen Band - 01",
+        artist: "Kangen Band",
+        // Link sudah diperbaiki ke format RAW yang benar
+         src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/kangen%20band%2001.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+{
+        title: "Kangen Band - 02",
+        artist: "Kangen Band",
+        // Link sudah diperbaiki ke format RAW yang benar
+         src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/kangen%20band%2002.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+{
+        title: "Kangen Band - 03",
+        artist: "Kangen Band",
+        // Link sudah diperbaiki ke format RAW yang benar
+         src: "https://raw.githubusercontent.com/MrSukses89/my_music/main/kangen%20band%2003.mp3",
+        cover: "https://images.unsplash.com/photo-1506157786151-b8491531f063?w=500&q=80"
+    },
+
+    ];
+
+        const audio = document.getElementById('mainAudioPlayer');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const playIcon = document.getElementById('playIcon');
+        const albumCover = document.getElementById('albumCover');
+        const currentTrackTitle = document.getElementById('currentTrackTitle');
+        const currentTrackSubtitle = document.getElementById('currentTrackSubtitle');
+        const seekSlider = document.getElementById('seekSlider');
+        const currentTimeEl = document.getElementById('currentTime');
+        const totalDurationEl = document.getElementById('totalDuration');
+        const playlistContainer = document.getElementById('playlistContainer');
+        const trackCountEl = document.getElementById('trackCount');
+
+        let currentTrackIndex = 0;
+        let isPlaying = false;
+
+        function initPlayer() {
+            trackCountEl.textContent = `${playlistData.length} Lagu`;
+            renderPlaylist();
+            if (playlistData.length > 0) {
+                loadTrack(0, false);
+            }
+            audio.volume = 0.8;
+        }
+
+        function renderPlaylist() {
+            playlistContainer.innerHTML = '';
+            playlistData.forEach((track, index) => {
+                const item = document.createElement('div');
+                item.className = `track-item ${index === currentTrackIndex ? 'active' : ''}`;
+                item.onclick = () => loadTrack(index, true);
+                item.innerHTML = `
+                    <div class="track-info">
+                        <div class="track-icon">
+                            <i class="fa-solid ${index === currentTrackIndex && isPlaying ? 'fa-volume-high' : 'fa-music'}"></i>
+                        </div>
+                        <div class="track-details">
+                            <h3>${track.title}</h3>
+                            <p>${track.subtitle}</p>
+                        </div>
+                    </div>
+                    <div class="play-indicator">
+                        <i class="fa-solid ${index === currentTrackIndex && isPlaying ? 'fa-pause' : 'fa-play'}"></i>
+                    </div>
+                `;
+                playlistContainer.appendChild(item);
+            });
+        }
+
+        function loadTrack(index, autoPlay = true) {
+            currentTrackIndex = index;
+            const track = playlistData[index];
+            audio.src = track.src;
+            currentTrackTitle.textContent = track.title;
+            currentTrackSubtitle.textContent = track.subtitle;
+            seekSlider.value = 0;
+            currentTimeEl.textContent = '0:00';
+            
+            if (autoPlay) {
+                playTrack();
+            } else {
+                renderPlaylist();
+            }
+        }
+
+        function playTrack() {
+            audio.play().then(() => {
+                isPlaying = true;
+                playIcon.className = 'fa-solid fa-pause';
+                albumCover.classList.add('playing');
+                renderPlaylist();
+            }).catch(err => console.log("Playback dicegah browser:", err));
+        }
+
+        function pauseTrack() {
+            audio.pause();
+            isPlaying = false;
+            playIcon.className = 'fa-solid fa-play';
+            albumCover.classList.remove('playing');
+            renderPlaylist();
+        }
+
+        function togglePlayPause() {
+            if (isPlaying) {
+                pauseTrack();
+            } else {
+                playTrack();
+            }
+        }
+
+        function prevTrack() {
+            let newIndex = currentTrackIndex - 1;
+            if (newIndex < 0) newIndex = playlistData.length - 1;
+            loadTrack(newIndex, true);
+        }
+
+        function nextTrack() {
+            let newIndex = (currentTrackIndex + 1) % playlistData.length;
+            loadTrack(newIndex, true);
+        }
+
+        function adjustVolume(val) {
+            audio.volume = val / 100;
+            const volIcon = document.getElementById('volumeIcon');
+            if (val == 0) volIcon.className = 'fa-solid fa-volume-xmark';
+            else if (val < 50) volIcon.className = 'fa-solid fa-volume-low';
+            else volIcon.className = 'fa-solid fa-volume-high';
+        }
+
+        function formatTime(sec) {
+            if (isNaN(sec)) return '0:00';
+            const minutes = Math.floor(sec / 60);
+            const seconds = Math.floor(sec % 60);
+            return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        }
+
+        audio.addEventListener('loadedmetadata', () => {
+            seekSlider.max = audio.duration;
+            totalDurationEl.textContent = formatTime(audio.duration);
+        });
+
+        audio.addEventListener('timeupdate', () => {
+            seekSlider.value = audio.currentTime;
+            currentTimeEl.textContent = formatTime(audio.currentTime);
+        });
+
+        seekSlider.addEventListener('input', () => {
+            audio.currentTime = seekSlider.value;
+        });
+
+        audio.addEventListener('ended', nextTrack);
+
+        /* ================= 3. IMAGE TO PDF CONVERTER LOGIC ================= */
+        let selectedImages = [];
+
+        function handleImageSelection(event) {
+            const files = Array.from(event.target.files);
+            files.forEach(file => {
+                if (!file.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    selectedImages.push({
+                        name: file.name,
+                        dataUrl: e.target.result,
+                        type: file.type.includes('png') ? 'PNG' : 'JPEG'
+                    });
+                    renderImagePreviews();
+                };
+                reader.readAsDataURL(file);
+            });
+            event.target.value = '';
+        }
+
+        function renderImagePreviews() {
+            const grid = document.getElementById('pdfPreviewGrid');
+            grid.innerHTML = '';
+            selectedImages.forEach((img, index) => {
+                const thumb = document.createElement('div');
+                thumb.className = 'preview-thumb';
+                thumb.innerHTML = `
+                    <img src="${img.dataUrl}" alt="Preview ${index + 1}">
+                    <button type="button" class="remove-img-btn" onclick="removeImage(${index})" title="Hapus">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                `;
+                grid.appendChild(thumb);
+            });
+        }
+
+        function removeImage(index) {
+            selectedImages.splice(index, 1);
+            renderImagePreviews();
+        }
+
+        async function generatePDF() {
+            if (selectedImages.length === 0) {
+                alert('Pilih minimal 1 gambar terlebih dahulu untuk diubah ke PDF!');
+                return;
+            }
+
+            const btn = document.getElementById('convertPdfBtn');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Memproses PDF...</span>';
+            btn.disabled = true;
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('p', 'mm', 'a4');
+                const pageWidth = doc.internal.pageSize.getWidth();
+                const pageHeight = doc.internal.pageSize.getHeight();
+                const margin = 10;
+
+                for (let i = 0; i < selectedImages.length; i++) {
+                    if (i > 0) doc.addPage();
+                    
+                    const imgData = selectedImages[i];
+                    const imgProps = await getImageDimensions(imgData.dataUrl);
+                    
+                    const availWidth = pageWidth - (margin * 2);
+                    const availHeight = pageHeight - (margin * 2);
+                    const ratio = Math.min(availWidth / imgProps.width, availHeight / imgProps.height);
+                    
+                    const finalWidth = imgProps.width * ratio;
+                    const finalHeight = imgProps.height * ratio;
+                    const xOffset = (pageWidth - finalWidth) / 2;
+                    const yOffset = (pageHeight - finalHeight) / 2;
+
+                    doc.addImage(imgData.dataUrl, imgData.type, xOffset, yOffset, finalWidth, finalHeight);
+                }
+
+                let fileName = document.getElementById('pdfFileName').value.trim() || 'Dokumen_DigitalHub';
+                if (!fileName.toLowerCase().endsWith('.pdf')) {
+                    fileName += '.pdf';
+                }
+
+                doc.save(fileName);
+            } catch (error) {
+                console.error('Gagal membuat PDF:', error);
+                alert('Terjadi kesalahan saat memproses PDF. Pastikan format gambar valid.');
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        function getImageDimensions(dataUrl) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => resolve({ width: img.width, height: img.height });
+                img.src = dataUrl;
+            });
+        }
+
+        /* ================= 4. PDF TO IMAGE (ZIP) LOGIC ================= */
+        let selectedPdfToImgFile = null;
+
+        function handlePdfToImgSelection(event) {
+            const file = event.target.files[0];
+            const resultBox = document.getElementById('pdfToImgResultBox');
+            resultBox.style.display = 'none';
+
+            if (!file) return;
+            if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+                alert('Silakan pilih file berformat .pdf');
+                return;
+            }
+
+            selectedPdfToImgFile = file;
+            document.getElementById('p2iFileName').textContent = file.name;
+            document.getElementById('p2iFileSize').textContent = formatBytes(file.size);
+            document.getElementById('pdfToImgInfo').style.display = 'block';
+            event.target.value = '';
+        }
+
+        async function convertPdfToImages() {
+            if (!selectedPdfToImgFile) {
+                alert('Pilih file PDF terlebih dahulu!');
+                return;
+            }
+
+            const btn = document.getElementById('convertPdfToImgBtn');
+            const resultBox = document.getElementById('pdfToImgResultBox');
+            const originalHtml = btn.innerHTML;
+
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Mengonversi halaman...</span>';
+            btn.disabled = true;
+            resultBox.style.display = 'none';
+
+            try {
+                const arrayBuffer = await selectedPdfToImgFile.arrayBuffer();
+                const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                const numPages = pdfDoc.numPages;
+                const zip = new JSZip();
+                const baseName = selectedPdfToImgFile.name.replace(/\.pdf$/i, '');
+
+                for (let pageNum = 1; pageNum <= numPages; pageNum++) {
+                    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Hal ${pageNum}/${numPages}...</span>`;
+                    const page = await pdfDoc.getPage(pageNum);
+                    const viewport = page.getViewport({ scale: 1.5 });
+
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = Math.floor(viewport.width);
+                    canvas.height = Math.floor(viewport.height);
+
+                    await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+                    const base64Data = dataUrl.split(',')[1];
+                    zip.file(`${baseName}_halaman_${pageNum}.jpg`, base64Data, { base64: true });
+                }
+
+                const zipBlob = await zip.generateAsync({ type: 'blob' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(zipBlob);
+                link.download = `${baseName}_gambar.zip`;
+                link.click();
+
+                resultBox.style.display = 'block';
+                resultBox.innerHTML = `<strong>Berhasil!</strong> ${numPages} halaman PDF telah diubah menjadi JPG dan diunduh dalam file <code>${baseName}_gambar.zip</code>.`;
+            } catch (err) {
+                console.error('Gagal mengonversi PDF ke gambar:', err);
+                alert('Gagal memproses file PDF.');
+            } finally {
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+            }
+        }
+
+        /* ================= 5. PDF COMPRESSOR LOGIC ================= */
+        let selectedPdfFile = null;
+
+        function formatBytes(bytes) {
+            if (!bytes || bytes === 0) return '0 KB';
+            const kb = bytes / 1024;
+            if (kb < 1024) return `${kb.toFixed(1)} KB`;
+            return `${(kb / 1024).toFixed(2)} MB`;
+        }
+
+        function handleCompressFileSelection(event) {
+            const file = event.target.files[0];
+            const resultBox = document.getElementById('compressResultBox');
+            resultBox.style.display = 'none';
+
+            if (!file) return;
+            if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+                alert('Silakan pilih file berformat .pdf');
+                return;
+            }
+
+            selectedPdfFile = file;
+            document.getElementById('compFileName').textContent = file.name;
+            document.getElementById('compOrigSize').textContent = formatBytes(file.size);
+            document.getElementById('compressFileInfo').style.display = 'block';
+            event.target.value = '';
+        }
+
+        async function compressPDF() {
+            if (!selectedPdfFile) {
+                alert('Pilih file PDF terlebih dahulu sebelum dikompres!');
+                return;
+            }
+
+            const level = document.getElementById('compressionLevel').value;
+            const settings = {
+                light:  { scale: 1.3, quality: 0.75 },
+                medium: { scale: 1.0, quality: 0.58 },
+                max:    { scale: 0.8, quality: 0.40 }
+            }[level] || { scale: 1.0, quality: 0.58 };
+
+            const btn = document.getElementById('compressPdfBtn');
+            const resultBox = document.getElementById('compressResultBox');
+            const originalBtnHtml = btn.innerHTML;
+
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Mengompres PDF...</span>';
+            btn.disabled = true;
+            resultBox.style.display = 'none';
+
+            try {
+                const arrayBuffer = await selectedPdfFile.arrayBuffer();
+                const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+                const pdfDoc = await loadingTask.promise;
+                const numPages = pdfDoc.numPages;
+
+                const { jsPDF } = window.jspdf;
+                let outDoc = null;
+
+                for (let pageNum = 1; pageNum <= numPages; pageNum++) {
+                    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Memproses hal ${pageNum}/${numPages}...</span>`;
+
+                    const page = await pdfDoc.getPage(pageNum);
+                    const viewport = page.getViewport({ scale: settings.scale });
+
+                    const canvas = document.createElement('canvas');
+                    const context = canvas.getContext('2d');
+                    canvas.width = Math.floor(viewport.width);
+                    canvas.height = Math.floor(viewport.height);
+
+                    await page.render({
+                        canvasContext: context,
+                        viewport: viewport
+                    }).promise;
+
+                    const jpegDataUrl = canvas.toDataURL('image/jpeg', settings.quality);
+
+                    const orientation = canvas.width > canvas.height ? 'l' : 'p';
+                    const pxToMm = 25.4 / 96;
+                    const pageWidthMm = canvas.width * pxToMm;
+                    const pageHeightMm = canvas.height * pxToMm;
+
+                    if (pageNum === 1) {
+                        outDoc = new jsPDF({
+                            orientation: orientation,
+                            unit: 'mm',
+                            format: [pageWidthMm, pageHeightMm]
+                        });
+                    } else {
+                        outDoc.addPage([pageWidthMm, pageHeightMm], orientation);
+                    }
+
+                    outDoc.addImage(jpegDataUrl, 'JPEG', 0, 0, pageWidthMm, pageHeightMm, undefined, 'FAST');
+                }
+
+                const pdfBlob = outDoc.output('blob');
+                const baseName = selectedPdfFile.name.replace(/\.pdf$/i, '');
+                const outputFileName = `${baseName}_kompres.pdf`;
+
+                outDoc.save(outputFileName);
+
+                const origBytes = selectedPdfFile.size;
+                const compBytes = pdfBlob.size;
+                const diffPercent = origBytes > 0 ? (((origBytes - compBytes) / origBytes) * 100).toFixed(1) : 0;
+
+                resultBox.style.display = 'block';
+                resultBox.innerHTML = `
+                    <div><strong>Selesai!</strong> File <code>${outputFileName}</code> telah diunduh.</div>
+                    <div style="margin-top: 4px;">Awal: <strong>${formatBytes(origBytes)}</strong> → Hasil: <strong>${formatBytes(compBytes)}</strong> (${diffPercent >= 0 ? `turun ${diffPercent}%` : `naik ${Math.abs(diffPercent)}%`})</div>
+                `;
+            } catch (err) {
+                console.error('Gagal mengompres PDF:', err);
+                alert('Gagal memproses PDF. File mungkin terproteksi password atau rusak.');
+            } finally {
+                btn.innerHTML = originalBtnHtml;
+                btn.disabled = false;
+            }
+        }
+
+        // Jalankan inisialisasi player saat halaman dimuat
+        initPlayer();
+    </script>
+</body>
+</html>
