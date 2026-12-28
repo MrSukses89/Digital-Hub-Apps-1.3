@@ -1008,7 +1008,7 @@
 </div>
 
 <!-- TAB 5: PDF & MEDIA TOOLS MENU -->
-<div id="tab5" class="tab-content">
+<section id="tab5" class="tab-content" aria-label="PDF dan Media Tools">
     <!-- Grid Pilihan Tools -->
     <div class="pdf-tools-grid">
         <button type="button" class="pdf-tool-btn active" onclick="selectPdfTool('panel-img2pdf', this)">
@@ -1083,6 +1083,14 @@
             <small>Format .jpg</small>
         </button>
 
+        <button type="button" class="pdf-tool-btn" onclick="selectPdfTool('panel-webp2jpg', this)">
+            <div class="pdf-tool-icon" style="background: #fef9c3; color: #ca8a04;">
+                <i class="fa-solid fa-file-image"></i>
+            </div>
+            <span>WebP to JPEG</span>
+            <small>Format .jpg</small>
+        </button>
+
         <button type="button" class="pdf-tool-btn" onclick="selectPdfTool('panel-qrform', this)">
             <div class="pdf-tool-icon" style="background: #f3e8ff; color: #6d28d9;">
                 <i class="fa-solid fa-qrcode"></i>
@@ -1095,7 +1103,7 @@
     <!-- PANEL 1: GAMBAR KE PDF -->
     <div id="panel-img2pdf" class="pdf-panel active">
         <div class="card">
-            <h2><i class="fa-solid fa-images" style="color: #d97706; margin-right: 8px;"></i> Convert Gambar ke PDF</h2>
+            <h2><i class="fa-solid fa-images" style="color: #d97706; margin-right: 8px;"></i>Convert Gambar ke PDF</h2>
             <p>Gabungkan foto dokumen atau bukti presensi (JPG/PNG) menjadi satu file PDF.</p>
 
             <input type="file" id="pdfImageInput" accept="image/*" multiple style="display: none;" onchange="handleImageSelection(event)">
@@ -1122,7 +1130,7 @@
     <!-- PANEL 2: PDF KE GAMBAR -->
     <div id="panel-pdf2img" class="pdf-panel">
         <div class="card">
-            <h2><i class="fa-solid fa-file-image" style="color: #0284c7; margin-right: 8px;"></i> Convert PDF ke Gambar (JPG)</h2>
+            <h2><i class="fa-solid fa-file-image" style="color: #0284c7; margin-right: 8px;"></i>Convert PDF ke Gambar (JPG)</h2>
             <p>Ubah setiap halaman file PDF menjadi gambar JPG beresolusi jernih (dikemas otomatis dalam file .ZIP).</p>
 
             <input type="file" id="pdfToImgInput" accept="application/pdf" style="display: none;" onchange="handlePdfToImgSelection(event)">
@@ -1149,7 +1157,7 @@
     <!-- PANEL 3: KOMPRES PDF -->
     <div id="panel-compress" class="pdf-panel">
         <div class="card">
-            <h2><i class="fa-solid fa-compress" style="color: #16a34a; margin-right: 8px;"></i> Kompres Ukuran PDF</h2>
+            <h2><i class="fa-solid fa-compress" style="color: #16a34a; margin-right: 8px;"></i>Kompres Ukuran PDF</h2>
             <p>Kecilkan ukuran file PDF (paling optimal untuk PDF hasil scan/foto).</p>
 
             <input type="file" id="compressPdfInput" accept="application/pdf" style="display: none;" onchange="handleCompressFileSelection(event)">
@@ -1185,7 +1193,7 @@
     <!-- PANEL 4: PDF KE WORD -->
     <div id="panel-pdf2word" class="pdf-panel">
         <div class="card">
-            <h2><i class="fa-regular fa-file-word" style="color: #2563eb; margin-right: 8px;"></i> Convert PDF ke Word (.docx)</h2>
+            <h2><i class="fa-regular fa-file-word" style="color: #2563eb; margin-right: 8px;"></i>Convert PDF ke Word (.docx)</h2>
             <p>Ekstrak konten PDF menjadi dokumen Word siap olah.</p>
             <a href="https://www.ilovepdf.com/" target="_blank" rel="noopener noreferrer" class="btn-drive btn-primary">
                 <i class="fa-solid fa-arrow-up-right-from-square"></i>
@@ -1197,7 +1205,7 @@
     <!-- PANEL 5: PDF KE EXCEL -->
     <div id="panel-pdf2excel" class="pdf-panel">
         <div class="card">
-            <h2><i class="fa-solid fa-file-excel" style="color: #059669; margin-right: 8px;"></i> Convert PDF ke Excel (.xlsx)</h2>
+            <h2><i class="fa-solid fa-file-excel" style="color: #059669; margin-right: 8px;"></i>Convert PDF ke Excel (.xlsx)</h2>
             <p>Ekstrak tabel dan data angka dari PDF langsung menjadi spreadsheet Excel siap olah.</p>
             <a href="https://www.ilovepdf.com/" target="_blank" rel="noopener noreferrer" class="btn-drive btn-primary">
                 <i class="fa-solid fa-arrow-up-right-from-square"></i>
@@ -1209,7 +1217,7 @@
     <!-- PANEL 6: PDF KE PPT -->
     <div id="panel-pdf2ppt" class="pdf-panel">
         <div class="card">
-            <h2><i class="fa-solid fa-file-powerpoint" style="color: #ea580c; margin-right: 8px;"></i> Convert PDF ke PowerPoint (.pptx)</h2>
+            <h2><i class="fa-solid fa-file-powerpoint" style="color: #ea580c; margin-right: 8px;"></i>Convert PDF ke PowerPoint (.pptx)</h2>
             <p>Ubah halaman PDF menjadi slide presentasi PowerPoint (.pptx) yang mudah diedit kembali.</p>
             <a href="https://www.ilovepdf.com/" target="_blank" rel="noopener noreferrer" class="btn-drive btn-primary">
                 <i class="fa-solid fa-arrow-up-right-from-square"></i>
@@ -1221,12 +1229,12 @@
     <!-- PANEL 7: MP4 KE WAV -->
     <div id="panel-mp42wav" class="pdf-panel">
         <div class="card">
-            <h2><i class="fa-solid fa-file-audio" style="color: #7c3aed; margin-right: 8px;"></i> Konverter MP4 ke WAV</h2>
+            <h2><i class="fa-solid fa-file-audio" style="color: #7c3aed; margin-right: 8px;"></i>Konverter MP4 ke WAV</h2>
             <p>Ekstrak trek audio dari file MP4 menjadi format WAV tanpa perlu upload ke server.</p>
 
             <div class="input-group">
                 <label for="mp4Input">File MP4</label>
-                <input type="file" id="mp4Input" class="input-field" accept="video/mp4" />
+                <input type="file" id="mp4Input" class="input-field" accept="video/mp4">
             </div>
 
             <div class="input-group">
@@ -1246,12 +1254,12 @@
     <!-- PANEL 8: WAV KE MP3 -->
     <div id="panel-wav2mp3" class="pdf-panel">
         <div class="card">
-            <h2><i class="fa-solid fa-file-audio" style="color: #0284c7; margin-right: 8px;"></i> Konverter WAV ke MP3</h2>
+            <h2><i class="fa-solid fa-file-audio" style="color: #0284c7; margin-right: 8px;"></i>Konverter WAV ke MP3</h2>
             <p>Ubah file audio WAV menjadi MP3 langsung di browser tanpa upload ke server.</p>
 
             <div class="input-group">
                 <label for="wavInput">File WAV</label>
-                <input type="file" id="wavInput" class="input-field" accept=".wav,audio/wav,audio/x-wav" />
+                <input type="file" id="wavInput" class="input-field" accept=".wav,audio/wav,audio/x-wav">
             </div>
 
             <div class="input-group">
@@ -1272,51 +1280,63 @@
     <!-- PANEL 9: HEIC KE JPG -->
     <div id="panel-heic2jpg" class="pdf-panel">
         <div class="card">
-            <h2><i class="fa-solid fa-file-image" style="color: #db2777; margin-right: 8px;"></i> Konverter HEIC ke JPG</h2>
+            <h2><i class="fa-solid fa-file-image" style="color: #db2777; margin-right: 8px;"></i>Konverter HEIC ke JPG</h2>
             <p>Ubah foto HEIC/HEIF menjadi JPG langsung di browser.</p>
 
             <div class="input-group">
                 <label for="heicInput">File HEIC / HEIF</label>
-                <input type="file" id="heicInput" class="input-field" accept=".heic,.heif,image/heic,image/heif" />
+                <input type="file" id="heicInput" class="input-field" accept=".heic,.heif,image/heic,image/heif">
             </div>
 
             <div class="input-group">
                 <label for="heicQualityRange">Kualitas JPG: <span id="heicQualityValue">90%</span></label>
-                <input type="range" id="heicQualityRange" min="50" max="100" value="90" style="width: 100%;" />
+                <input type="range" id="heicQualityRange" min="50" max="100" value="90" style="width: 100%;">
             </div>
 
             <button type="button" class="btn-drive btn-primary" id="heicConvertBtn">Convert ke JPG</button>
             <p id="heicStatus" style="margin-top: 12px;">Pilih file HEIC untuk mulai.</p>
-            <img id="heicPreview" alt="Preview hasil JPG" style="display: none; width: 100%; margin-top: 12px; border-radius: 8px;" />
+            <img id="heicPreview" alt="Preview hasil JPG" style="display: none; width: 100%; margin-top: 12px; border-radius: 8px;">
             <a id="heicDownloadLink" class="btn-drive" style="display: none; margin-top: 10px;">Download JPG</a>
         </div>
     </div>
 
-    <!-- PANEL 10: QR LINK / GOOGLE FORM -->
+    <!-- PANEL 10: WEBP KE JPG -->
+    <div id="panel-webp2jpg" class="pdf-panel">
+        <div class="card">
+            <h2><i class="fa-solid fa-file-image" style="color: #ca8a04; margin-right: 8px;"></i>Konverter WebP ke JPG</h2>
+            <p>Ubah gambar WebP menjadi JPEG langsung di browser tanpa upload ke server.</p>
+
+            <div class="input-group">
+                <label for="webpInput">File WebP</label>
+                <input type="file" id="webpInput" class="input-field" accept=".webp,image/webp">
+            </div>
+
+            <div class="input-group">
+                <label for="webpQualityRange">Kualitas JPG: <span id="webpQualityValue">90%</span></label>
+                <input type="range" id="webpQualityRange" min="10" max="100" value="90" style="width: 100%;">
+            </div>
+
+            <button type="button" class="btn-drive btn-primary" id="webpConvertBtn">Convert ke JPG</button>
+            <p id="webpStatus" style="margin-top: 12px;">Pilih file WebP untuk mulai.</p>
+            <img id="webpPreview" alt="Preview hasil JPG" style="display: none; width: 100%; margin-top: 12px; border-radius: 8px;">
+            <a id="webpDownloadLink" class="btn-drive" style="display: none; margin-top: 10px;">Download JPG</a>
+        </div>
+    </div>
+
+    <!-- PANEL 11: QR LINK / GOOGLE FORM -->
     <div id="panel-qrform" class="pdf-panel">
         <div class="card">
-            <h2><i class="fa-solid fa-qrcode" style="color: #6d28d9; margin-right: 8px;"></i> Link / Google Form ke QR Code</h2>
+            <h2><i class="fa-solid fa-qrcode" style="color: #6d28d9; margin-right: 8px;"></i>Link / Google Form ke QR Code</h2>
             <p>Buat QR Code untuk link Google Form, formulir presensi, atau tautan lainnya langsung di browser.</p>
 
             <div class="input-group">
                 <label for="qrUrlInput">URL Google Form / Link</label>
-                <input
-                    type="url"
-                    id="qrUrlInput"
-                    class="input-field"
-                    placeholder="https://docs.google.com/forms/d/e/... atau https://forms.gle/..."
-                />
+                <input type="url" id="qrUrlInput" class="input-field" placeholder="https://docs.google.com/forms/d/e/... atau https://forms.gle/...">
             </div>
 
             <div class="input-group">
                 <label for="qrLabelInput">Nama File PNG (opsional)</label>
-                <input
-                    type="text"
-                    id="qrLabelInput"
-                    class="input-field"
-                    value="google-form-qr"
-                    placeholder="contoh: presensi-rapat-qr"
-                />
+                <input type="text" id="qrLabelInput" class="input-field" value="google-form-qr" placeholder="contoh: presensi-rapat-qr">
             </div>
 
             <button type="button" class="btn-drive btn-primary" id="qrFormBtn">
@@ -1335,10 +1355,10 @@
             </div>
         </div>
     </div>
-</div>
+</section>
 
 <!-- BOTTOM NAVIGATION BAR (5 TAB) -->
-<nav class="bottom-nav">
+<nav class="bottom-nav" aria-label="Navigasi Utama">
     <button type="button" class="nav-item active" onclick="switchTab('tab1', this)">
         <i class="fa-solid fa-layer-group"></i>
         <span>Data</span>
@@ -1385,20 +1405,24 @@
         document.querySelectorAll('.pdf-tool-btn').forEach((btn) => btn.classList.remove('active'));
         document.querySelectorAll('.pdf-panel').forEach((panel) => panel.classList.remove('active'));
 
-        if (btnEl) btnEl.classList.add('active');
-        const targetPanel = document.getElementById(panelId);
-        if (targetPanel) targetPanel.classList.add('active');
+        btnEl?.classList.add('active');
+        document.getElementById(panelId)?.classList.add('active');
     }
 
     function formatMB(bytes) {
-        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
     }
 
-    function resetObjectUrl(linkEl) {
-        if (linkEl?.dataset?.url) {
-            URL.revokeObjectURL(linkEl.dataset.url);
-            delete linkEl.dataset.url;
+    function resetObjectUrl(el) {
+        if (el?.dataset?.url) {
+            URL.revokeObjectURL(el.dataset.url);
+            delete el.dataset.url;
         }
+    }
+
+    function sanitizeFileName(raw, fallback) {
+        const cleaned = (raw || '').trim().replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
+        return cleaned || fallback;
     }
 
     /* === MP4 TO WAV === */
@@ -1417,7 +1441,7 @@
             source.buffer = audioBuffer;
             source.connect(offlineCtx.destination);
             source.start(0);
-            return await offlineCtx.startRendering();
+            return offlineCtx.startRendering();
         }
 
         function encodeWAV(audioBuffer) {
@@ -1506,7 +1530,7 @@
                 if (statusEl) statusEl.textContent = `Selesai! (${decoded.numberOfChannels}ch, ${decoded.sampleRate} Hz)`;
             } catch (err) {
                 console.error(err);
-                if (statusEl) statusEl.textContent = 'Gagal memproses file: ' + (err?.message || err);
+                if (statusEl) statusEl.textContent = `Gagal memproses file: ${err?.message || err}`;
             } finally {
                 btn.disabled = false;
             }
@@ -1525,10 +1549,12 @@
         const SUPPORTED_SAMPLE_RATES = new Set([48000, 44100, 32000, 24000, 22050, 16000]);
 
         function getMp3EncoderClass() {
-            if (typeof window.__Mp3Encoder === 'function') return window.__Mp3Encoder;
-            if (typeof window.lamejs?.Mp3Encoder === 'function') return window.lamejs.Mp3Encoder;
-            if (typeof window.Mp3Encoder === 'function') return window.Mp3Encoder;
-            return null;
+            return (
+                (typeof window.__Mp3Encoder === 'function' && window.__Mp3Encoder) ||
+                (typeof window.lamejs?.Mp3Encoder === 'function' && window.lamejs.Mp3Encoder) ||
+                (typeof window.Mp3Encoder === 'function' && window.Mp3Encoder) ||
+                null
+            );
         }
 
         function floatTo16BitPCM(float32Array) {
@@ -1563,7 +1589,7 @@
             src.buffer = decoded;
             src.connect(offline.destination);
             src.start(0);
-            return await offline.startRendering();
+            return offline.startRendering();
         }
 
         async function assertValidMp3Blob(blob) {
@@ -1581,8 +1607,7 @@
 
         function encodeWavToMp3(audioBuffer, kbps, Mp3EncoderClass) {
             const channels = Math.min(2, Math.max(1, audioBuffer.numberOfChannels));
-            const sampleRate = audioBuffer.sampleRate;
-            const encoder = new Mp3EncoderClass(channels, sampleRate, kbps);
+            const encoder = new Mp3EncoderClass(channels, audioBuffer.sampleRate, kbps);
 
             const left = floatTo16BitPCM(audioBuffer.getChannelData(0));
             const right = channels > 1 ? floatTo16BitPCM(audioBuffer.getChannelData(1)) : null;
@@ -1598,7 +1623,7 @@
                         ? encoder.encodeBuffer(leftChunk, right.subarray(i, i + blockSize))
                         : encoder.encodeBuffer(leftChunk);
 
-                if (encoded && encoded.length > 0) {
+                if (encoded?.length > 0) {
                     const chunk = new Uint8Array(encoded);
                     mp3Chunks.push(chunk);
                     totalBytes += chunk.byteLength;
@@ -1606,7 +1631,7 @@
             }
 
             const flushed = encoder.flush();
-            if (flushed && flushed.length > 0) {
+            if (flushed?.length > 0) {
                 const chunk = new Uint8Array(flushed);
                 mp3Chunks.push(chunk);
                 totalBytes += chunk.byteLength;
@@ -1647,7 +1672,7 @@
                 await assertValidMp3Blob(mp3Blob);
 
                 const url = URL.createObjectURL(mp3Blob);
-                const baseName = file.name.replace(/\.[^/.]+$/, '').trim() || 'audio';
+                const baseName = sanitizeFileName(file.name.replace(/\.[^/.]+$/, ''), 'audio');
                 const outName = `${baseName}.mp3`;
 
                 if (dl) {
@@ -1660,7 +1685,7 @@
                 if (statusEl) statusEl.textContent = `Selesai! (${decoded.numberOfChannels}ch, ${decoded.sampleRate} Hz, ${kbps} kbps)`;
             } catch (err) {
                 console.error(err);
-                if (statusEl) statusEl.textContent = 'Gagal mengonversi: ' + (err?.message || err);
+                if (statusEl) statusEl.textContent = `Gagal mengonversi: ${err?.message || err}`;
             } finally {
                 btn.disabled = false;
             }
@@ -1685,11 +1710,11 @@
         btn.addEventListener('click', async () => {
             const file = input.files?.[0];
             if (!file) {
-                if (statusEl) statusEl.textContent = 'Silakan pilih file HEIC terlebih dahulu.';
+                if (statusEl) statusEl.textContent = 'Silakan pilih file HEIC/HEIF terlebih dahulu.';
                 return;
             }
-            if (typeof heic2any === 'undefined') {
-                if (statusEl) statusEl.textContent = 'Library heic2any gagal dimuat. Periksa koneksi internet.';
+            if (typeof window.heic2any !== 'function') {
+                if (statusEl) statusEl.textContent = 'Library heic2any belum termuat.';
                 return;
             }
 
@@ -1698,136 +1723,202 @@
                 dl.style.display = 'none';
                 resetObjectUrl(dl);
             }
-            if (preview) preview.style.display = 'none';
+            if (preview) {
+                preview.style.display = 'none';
+                resetObjectUrl(preview);
+            }
 
             try {
-                if (statusEl) statusEl.textContent = 'Sedang mengonversi HEIC ke JPG...';
-                const converted = await heic2any({
+                if (statusEl) statusEl.textContent = 'Mengonversi HEIC ke JPG...';
+                const quality = Math.min(1, Math.max(0.1, Number(qualityRange?.value || 90) / 100));
+                const converted = await window.heic2any({
                     blob: file,
                     toType: 'image/jpeg',
-                    quality: Number(qualityRange?.value ?? 90) / 100
+                    quality,
                 });
-
-                const resultBlob = Array.isArray(converted) ? converted[0] : converted;
-                const url = URL.createObjectURL(resultBlob);
-                const baseName = file.name.replace(/\.[^/.]+$/, '');
+                const jpgBlob = Array.isArray(converted) ? converted[0] : converted;
+                const url = URL.createObjectURL(jpgBlob);
+                const baseName = sanitizeFileName(file.name.replace(/\.[^/.]+$/, ''), 'foto');
                 const outName = `${baseName}.jpg`;
 
                 if (preview) {
                     preview.src = url;
+                    preview.dataset.url = url;
                     preview.style.display = 'block';
                 }
-
                 if (dl) {
                     dl.href = url;
                     dl.dataset.url = url;
                     dl.download = outName;
-                    dl.textContent = `Download ${outName} (${formatMB(resultBlob.size)})`;
+                    dl.textContent = `Download ${outName} (${formatMB(jpgBlob.size)})`;
                     dl.style.display = 'inline-flex';
                 }
-                if (statusEl) statusEl.textContent = 'Selesai!';
+                if (statusEl) statusEl.textContent = `Selesai! (${Math.round(quality * 100)}%)`;
             } catch (err) {
                 console.error(err);
-                if (statusEl) statusEl.textContent = 'Gagal mengonversi: ' + (err?.message || err);
+                if (statusEl) statusEl.textContent = `Gagal mengonversi HEIC: ${err?.message || err}`;
             } finally {
                 btn.disabled = false;
             }
         });
     })();
 
-    /* === QR LINK / GOOGLE FORM === */
+    /* === WEBP TO JPG === */
+    (() => {
+        const input = document.getElementById('webpInput');
+        const qualityRange = document.getElementById('webpQualityRange');
+        const qualityValue = document.getElementById('webpQualityValue');
+        const btn = document.getElementById('webpConvertBtn');
+        const statusEl = document.getElementById('webpStatus');
+        const preview = document.getElementById('webpPreview');
+        const dl = document.getElementById('webpDownloadLink');
+        if (!input || !btn) return;
+
+        qualityRange?.addEventListener('input', () => {
+            if (qualityValue) qualityValue.textContent = `${qualityRange.value}%`;
+        });
+
+        btn.addEventListener('click', async () => {
+            const file = input.files?.[0];
+            if (!file) {
+                if (statusEl) statusEl.textContent = 'Silakan pilih file WebP terlebih dahulu.';
+                return;
+            }
+            if (file.type !== 'image/webp' && !/\.webp$/i.test(file.name)) {
+                if (statusEl) statusEl.textContent = 'Format file harus .webp.';
+                return;
+            }
+
+            btn.disabled = true;
+            if (dl) {
+                dl.style.display = 'none';
+                resetObjectUrl(dl);
+            }
+            if (preview) {
+                preview.style.display = 'none';
+                resetObjectUrl(preview);
+            }
+
+            let srcUrl = '';
+            try {
+                if (statusEl) statusEl.textContent = 'Mengonversi WebP ke JPG...';
+                srcUrl = URL.createObjectURL(file);
+
+                const img = await new Promise((resolve, reject) => {
+                    const el = new Image();
+                    el.onload = () => resolve(el);
+                    el.onerror = () => reject(new Error('Gagal memuat gambar WebP.'));
+                    el.src = srcUrl;
+                });
+
+                const canvas = document.createElement('canvas');
+                canvas.width = img.naturalWidth || img.width;
+                canvas.height = img.naturalHeight || img.height;
+
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0);
+
+                const quality = Math.min(1, Math.max(0.1, Number(qualityRange?.value || 90) / 100));
+                const jpgBlob = await new Promise((resolve, reject) => {
+                    canvas.toBlob(
+                        (blob) => (blob ? resolve(blob) : reject(new Error('Gagal membuat blob JPEG.'))),
+                        'image/jpeg',
+                        quality
+                    );
+                });
+
+                const outUrl = URL.createObjectURL(jpgBlob);
+                const baseName = sanitizeFileName(file.name.replace(/\.webp$/i, ''), 'gambar');
+                const outName = `${baseName}.jpg`;
+
+                if (preview) {
+                    preview.src = outUrl;
+                    preview.dataset.url = outUrl;
+                    preview.style.display = 'block';
+                }
+                if (dl) {
+                    dl.href = outUrl;
+                    dl.dataset.url = outUrl;
+                    dl.download = outName;
+                    dl.textContent = `Download ${outName} (${formatMB(jpgBlob.size)})`;
+                    dl.style.display = 'inline-flex';
+                }
+                if (statusEl) statusEl.textContent = `Selesai! (${Math.round(quality * 100)}%)`;
+            } catch (err) {
+                console.error(err);
+                if (statusEl) statusEl.textContent = `Gagal mengonversi WebP: ${err?.message || err}`;
+            } finally {
+                if (srcUrl) URL.revokeObjectURL(srcUrl);
+                btn.disabled = false;
+            }
+        });
+    })();
+
+    /* === QR LINK / FORM === */
     (() => {
         const urlInput = document.getElementById('qrUrlInput');
         const labelInput = document.getElementById('qrLabelInput');
         const btn = document.getElementById('qrFormBtn');
         const statusEl = document.getElementById('qrFormStatus');
-        const resultWrap = document.getElementById('qrFormResult');
-        const box = document.getElementById('qrFormBox');
+        const resultBox = document.getElementById('qrFormResult');
+        const qrBox = document.getElementById('qrFormBox');
         const copyBtn = document.getElementById('qrCopyUrlBtn');
         const dl = document.getElementById('qrFormDownload');
-        if (!urlInput || !btn) return;
-
-        function normalizeAndValidateUrl(raw) {
-            let value = raw.trim();
-            if (!value) return { ok: false, msg: 'Masukkan link Google Form terlebih dahulu.' };
-            if (!/^https?:\/\//i.test(value)) value = 'https://' + value;
-
-            let parsed;
-            try {
-                parsed = new URL(value);
-            } catch {
-                return { ok: false, msg: 'Format URL tidak valid.' };
-            }
-
-            if (!['http:', 'https:'].includes(parsed.protocol)) {
-                return { ok: false, msg: 'Hanya mendukung tautan HTTP/HTTPS.' };
-            }
-
-            const host = parsed.hostname.toLowerCase();
-            const isGForm =
-                host === 'forms.gle' ||
-                (host.endsWith('google.com') && parsed.pathname.includes('/forms'));
-
-            return {
-                ok: true,
-                url: parsed.toString(),
-                msg: isGForm ? 'Link Google Form terdeteksi.' : 'QR dibuat untuk tautan umum.'
-            };
-        }
-
-        function renderQrToDownload(text, safeName) {
-            box.innerHTML = '';
-            new QRCode(box, {
-                text,
-                width: 220,
-                height: 220,
-                correctLevel: QRCode.CorrectLevel.M
-            });
-
-            requestAnimationFrame(() => {
-                const canvas = box.querySelector('canvas');
-                const img = box.querySelector('img');
-                const src = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
-                if (!src) {
-                    if (statusEl) statusEl.textContent = 'Gagal membuat gambar QR.';
-                    return;
-                }
-                dl.href = src;
-                dl.download = `${safeName}.png`;
-                if (resultWrap) resultWrap.style.display = 'block';
-            });
-        }
+        if (!urlInput || !btn || !qrBox) return;
 
         btn.addEventListener('click', () => {
-            const check = normalizeAndValidateUrl(urlInput.value);
-            if (!check.ok) {
-                if (statusEl) statusEl.textContent = check.msg;
+            const rawUrl = urlInput.value.trim();
+            if (!rawUrl) {
+                if (statusEl) statusEl.textContent = 'Masukkan URL terlebih dahulu.';
                 return;
             }
-            if (typeof QRCode === 'undefined') {
-                if (statusEl) statusEl.textContent = 'Library QRCode belum termuat. Periksa koneksi internet.';
+            if (typeof window.QRCode !== 'function') {
+                if (statusEl) statusEl.textContent = 'Library QRCode belum termuat.';
                 return;
             }
 
-            urlInput.value = check.url;
-            const safeName = (labelInput?.value || 'google-form-qr')
-                .trim()
-                .replace(/[^a-zA-Z0-9_-]+/g, '_');
+            qrBox.innerHTML = '';
+            new window.QRCode(qrBox, {
+                text: rawUrl,
+                width: 220,
+                height: 220,
+                colorDark: '#111827',
+                colorLight: '#ffffff',
+                correctLevel: window.QRCode.CorrectLevel.M,
+            });
 
-            renderQrToDownload(check.url, safeName);
-            if (statusEl) statusEl.textContent = `${check.msg} Siap diunduh.`;
+            const fileBase = sanitizeFileName(labelInput?.value, 'google-form-qr');
+            const outName = `${fileBase}.png`;
+
+            requestAnimationFrame(() => {
+                const canvas = qrBox.querySelector('canvas');
+                const img = qrBox.querySelector('img');
+                const dataUrl = canvas ? canvas.toDataURL('image/png') : img?.src;
+                if (dl && dataUrl) {
+                    dl.href = dataUrl;
+                    dl.download = outName;
+                    dl.textContent = `Download ${outName}`;
+                }
+                if (resultBox) resultBox.style.display = 'block';
+                if (statusEl) statusEl.textContent = 'QR Code siap diunduh.';
+            });
         });
 
         copyBtn?.addEventListener('click', async () => {
-            if (!urlInput.value) return;
+            const rawUrl = urlInput.value.trim();
+            if (!rawUrl) return;
             try {
-                await navigator.clipboard.writeText(urlInput.value);
+                await navigator.clipboard.writeText(rawUrl);
                 if (statusEl) statusEl.textContent = 'Link berhasil disalin.';
             } catch {
-                if (statusEl) statusEl.textContent = 'Gagal menyalin otomatis, salin manual dari kolom input.';
+                if (statusEl) statusEl.textContent = 'Gagal menyalin link otomatis.';
             }
         });
     })();
+
+
 
 
 
